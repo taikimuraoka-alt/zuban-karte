@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DYDO NOTE</title>
+<script>/* 2026-11-26: production now = beta. Keep the #part-number hash so the QR codes on drawings still open the product page. */
+location.replace("beta/" + location.search + location.hash);</script>
+</head><body style="font-family:system-ui,sans-serif;padding:24px;line-height:1.7">
+<p>DYDO NOTE は新しいページに移りました。自動で切り替わらない時は <a id="go" href="beta/">こちら</a> を開いてください。</p>
+<p>DYDO NOTE ย้ายไปหน้าใหม่แล้ว หากไม่เปลี่ยนอัตโนมัติ กรุณาเปิด <a href="beta/">ที่นี่</a></p>
+<script>document.getElementById("go").href = "beta/" + location.hash;</script>
+</body></html>
