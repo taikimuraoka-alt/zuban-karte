@@ -300,6 +300,9 @@ button.pcard{font:inherit;color:inherit;text-align:left;padding:0;cursor:pointer
 .vis-it .event .tag,.vis-lg.event .tag{border-color:color-mix(in srgb,var(--accent) 55%,var(--line2));color:var(--accent)}
 .vis-it .out .tag,.vis-lg.out .tag{border-color:color-mix(in srgb,var(--warn) 55%,var(--line2));color:var(--warn)}
 .vis-it .leave .x{font-weight:400;font-size:13px;color:var(--muted)}
+.vis-it .cx{font-size:10.5px;font-weight:700;padding:0 7px;border-radius:999px;background:#d33;color:#fff;white-space:nowrap}
+.vis-it .is-cx .x,.vis-it .is-cx .tm{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted);font-weight:400}
+.vis-it .is-cx .tag{opacity:.55}
 .vis-legend{display:flex;gap:6px;flex-wrap:wrap}
 .vis-week .wk{font-family:var(--mono);color:var(--accent);margin-right:4px}
 .vis-week .badge{font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--accent);vertical-align:2px}
@@ -2475,13 +2478,13 @@ const VT = {
   ja:{ title:"来客・予定", sub:"サーバーの「Visitors schedule」（PowerPoint）から取り込んでいます。入力は今までどおり PowerPoint へ（英語のままで大丈夫。日本語表示では AI の訳を出しています）。",
     home:"今週・来週の来客・予定", seeAll:"すべて見る →", today:"今日", thisWeek:"今週", nextWeek:"来週", past:"過去の週",
     none:"今週・来週の予定は、まだありません。", empty:"—", noWeek:"この週の予定は、まだ入っていません。",
-    kinds:{event:"来客・会議", out:"外出・訪問", leave:"休み"}, src:"元ファイル", upd:"保存", built:"最終取り込み",
+    kinds:{event:"来客・会議", out:"外出・訪問", leave:"休み"}, cancel:"中止", src:"元ファイル", upd:"保存", built:"最終取り込み",
     window:"過去 4 週と、この先の予定を載せています。平日 8:00・12:00・17:00 に取り込み（変わったときだけ更新）。",
     loading:"来客予定を読み込み中…", loadFail:"来客予定を読み込めませんでした。", dow:["日","月","火","水","木","金","土"], more:n=>`ほか ${n} 日` },
   th:{ title:"ผู้มาเยือน・กำหนดการ", sub:"นำเข้าจาก \"Visitors schedule\" (PowerPoint) บนเซิร์ฟเวอร์ การกรอกข้อมูลยังคงทำใน PowerPoint เหมือนเดิม",
     home:"ผู้มาเยือน・กำหนดการ สัปดาห์นี้และสัปดาห์หน้า", seeAll:"ดูทั้งหมด →", today:"วันนี้", thisWeek:"สัปดาห์นี้", nextWeek:"สัปดาห์หน้า", past:"สัปดาห์ที่ผ่านมา",
     none:"ยังไม่มีกำหนดการในสัปดาห์นี้และสัปดาห์หน้า", empty:"—", noWeek:"ยังไม่มีกำหนดการในสัปดาห์นี้",
-    kinds:{event:"ผู้มาเยือน・ประชุม", out:"ออกไปข้างนอก・เยี่ยมลูกค้า", leave:"ลา"}, src:"ไฟล์ต้นฉบับ", upd:"บันทึก", built:"นำเข้าล่าสุด",
+    kinds:{event:"ผู้มาเยือน・ประชุม", out:"ออกไปข้างนอก・เยี่ยมลูกค้า", leave:"ลา"}, cancel:"ยกเลิก", src:"ไฟล์ต้นฉบับ", upd:"บันทึก", built:"นำเข้าล่าสุด",
     window:"แสดง 4 สัปดาห์ที่ผ่านมาและกำหนดการล่วงหน้า นำเข้าวันจันทร์–ศุกร์ เวลา 8:00・12:00・17:00 (อัปเดตเฉพาะเมื่อมีการเปลี่ยนแปลง)",
     loading:"กำลังโหลดกำหนดการ…", loadFail:"โหลดกำหนดการไม่สำเร็จ", dow:["อา.","จ.","อ.","พ.","พฤ.","ศ.","ส."], more:n=>`อีก ${n} วัน` }
 };
@@ -2500,7 +2503,8 @@ function vItems(items){
   // visitors and meetings first (by time), then visits outside, then leave
   const rank = {event:0, out:1, leave:2};
   const its = (items||[]).slice().sort((a,b)=> (rank[a.k]??0)-(rank[b.k]??0) || String(a.t||"99").padStart(5,"0").localeCompare(String(b.t||"99").padStart(5,"0")));
-  return `<ul class="vis-it">${its.map(it=>`<li class="${["event","out","leave"].includes(it.k)?it.k:"event"}">${it.t?`<span class="tm">${esc(it.t)}</span>`:""}<span class="tag">${esc(vt("kinds")[it.k]||vt("kinds").event)}</span><span class="x"${LANG==="ja"&&it.x_ja?` title="${esc(it.x)}"`:""}>${esc(LANG==="ja"&&it.x_ja?it.x_ja:it.x)}</span></li>`).join("")}</ul>`;
+  // c:1 = cancelled (struck through in the PPTX, or "CANCELLED" written / override c:1; 2026-12-03) -> red tag + struck text
+  return `<ul class="vis-it">${its.map(it=>`<li class="${["event","out","leave"].includes(it.k)?it.k:"event"}${it.c?" is-cx":""}">${it.t?`<span class="tm">${esc(it.t)}</span>`:""}${it.c?`<span class="cx">${esc(vt("cancel"))}</span>`:""}<span class="tag">${esc(vt("kinds")[it.k]||vt("kinds").event)}</span><span class="x"${LANG==="ja"&&it.x_ja?` title="${esc(it.x)}"`:""}>${esc(LANG==="ja"&&it.x_ja?it.x_ja:it.x)}</span></li>`).join("")}</ul>`;
 }
 function vDayRow(d, td){
   const has = (d.items||[]).length;
