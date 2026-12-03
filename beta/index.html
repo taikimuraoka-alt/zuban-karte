@@ -653,7 +653,8 @@ function normalize(src){
       }
     }
     (s.customers||[]).forEach(addC);
-    (s.products||[]).forEach(p => { const i = P.findIndex(x=>x.id===p.id); if(i>=0) P[i] = {...P[i], ...p}; else if(p.name || p.customer) P.push({...p, issueIds:[...(p.issueIds||[])]}); });
+    /* drawings from several sources add up (2026-12-03: docs_drawings_seed + mail_drawings_seed), same id = later wins */
+    (s.products||[]).forEach(p => { const i = P.findIndex(x=>x.id===p.id); if(i>=0){ const a = P[i].drawings||[], b = p.drawings||[]; P[i] = {...P[i], ...p}; if(a.length && b.length) P[i].drawings = [...a.filter(x=>!b.some(y=>y.id===x.id)), ...b]; } else if(p.name || p.customer) P.push({...p, issueIds:[...(p.issueIds||[])]}); });
     (s.issues||[]).forEach(x => I.push(x));
     (s.events||[]).forEach(x => E.push(x));
   }
