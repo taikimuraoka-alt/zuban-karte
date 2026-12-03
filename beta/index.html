@@ -513,7 +513,7 @@ a.chip{text-decoration:none}
 </div>
 
 <script>
-const CONF = { data:"data.enc.json", flow:"flow.enc.json", field:"field.enc.json", photos:"photos/", editkey:"editkey.enc.json", chem:"chem.enc.json", today:"today.enc.json", visitors:"visitors.enc.json", overtime:"overtime.enc.json", maint:"maint.enc.json", repoDir:"beta/", build:"2026-12-03" };
+const CONF = { data:"data.enc.json", flow:"flow.enc.json", field:"field.enc.json", photos:"photos/", editkey:"editkey.enc.json", chem:"chem.enc.json", today:"today.enc.json", visitors:"visitors.enc.json", overtime:"overtime.enc.json", maint:"maint.enc.json", money:"money.enc.json", repoDir:"beta/", build:"2026-12-03" };
 /* 2026-12-03: PW = the data key (long random, only reachable after a personal login: editkey.dk = enc({key}, GitHub token)).
    GATE = the shared viewing password; it only checks editkey.gate and salts the personal keys (mailId / pinPass). */
 let GATE = null;
@@ -679,6 +679,7 @@ const rebuild = () => { if(DATA) normalize(DATA); };
 async function loadField(){
   try{ const e = await fetchEnc(CONF.field, true); FIELD = e ? await decryptJSON(e, PW) : {entries:[]}; }catch(err){ FIELD = FIELD || {entries:[]}; }
   if(!FIELD.entries) FIELD.entries = [];
+  await openMoney(FIELD);
   rebuild();
 }
 const byNew = (a,b) => String(b.createdAt||b.at).localeCompare(String(a.createdAt||a.at));
@@ -747,6 +748,46 @@ function renderLock(msg){
   setTimeout(()=>{ const p=document.getElementById("pw"); if(p) p.focus(); }, 50);
 }
 function lock(){ ls.del("karte.pw"); ls.del("karte.editpw"); ls.del("karte.vlpw"); VLPRIV = null; VLPKCS8 = null; VL = null; VL_LOADING = null; PW=null; GATE=null; DATA=null; EDIT=null; FIELD={entries:[]}; FLOWDOCS=null; FLOW_LOADING=null; FLOWPG={}; CHEM=null; CHEM_LOADING=null; TODAY=null; VIS=null; OT=null; KEYS.clear(); renderLock(""); }
+/* money.enc.json (price key): {sources:[{i, products:[{k,v}], records:[{k,v}], customers:[{k,v}], events:[..]}]}; k = index inside DATA.sources[i] */
+async function mergeMoney(data, pk){
+  try{
+    const e = await fetchEnc(CONF.money, true); if(!e) return;
+    const m = await decryptJSON(e, pk);
+    for(const ms of (m.sources||[])){
+      const s = data.sources[ms.i]; if(!s) continue;
+      for(const kind of ["products","records","customers"]) for(const x of (ms[kind]||[])){ const o = s[kind] && s[kind][x.k]; if(o) Object.assign(o, x.v); }
+      if(ms.events) s.events = ms.events;
+      if(ms.cautions) s.cautions = ms.cautions;
+    }
+  }catch(err){ console.warn("money", err); }
+}
+/* field entries marked money:true keep title/text/title_th/text_th in e.sealed (price key). In memory they are opened for people with the key, or shown locked. */
+const MONEY_F = ["title","text","title_th","text_th"], MONEY_P = ["price","quote","notes"];
+/* product overlays (FIELD.products[].fields) and their change log (FIELD.productLog[].changes) keep price/quote/notes in .msealed */
+const moneyHolders = field => [...(field.products||[]).map(o=>o.fields ? [o, o.fields] : null), ...(field.productLog||[]).map(x=>x.changes ? [x, x.changes] : null)].filter(Boolean);
+async function openMoney(field){
+  if(EDIT && EDIT.pk) for(const [h, obj] of moneyHolders(field)){ if(h.msealed){ try{ Object.assign(obj, await decryptJSON(h.msealed, EDIT.pk)); }catch(_){} } }
+  for(const e of (field.entries||[])){
+    if(!e.money || !e.sealed) continue;
+    if(EDIT && EDIT.pk){ try{ const x = await decryptJSON(e.sealed, EDIT.pk); for(const f of MONEY_F) e[f] = x[f] || ""; e._open = true; continue; }catch(_){} }
+    e.title = (ST.ja.moneyLocked); e.title_th = ST.th.moneyLocked; e.text = ST.ja.moneyLockedText; e.text_th = ST.th.moneyLockedText; e._locked = true;
+  }
+}
+async function sealMoney(field){
+  for(const [h, obj] of moneyHolders(field)){
+    const m = {}; for(const f of MONEY_P) if(f in obj){ m[f] = obj[f]; delete obj[f]; }
+    if(!Object.keys(m).length || !(EDIT && EDIT.pk)) continue;   /* without the key: drop, never write in the clear */
+    let old = {}; if(h.msealed){ try{ old = await decryptJSON(h.msealed, EDIT.pk); }catch(_){} }
+    h.msealed = await encryptJSON({...old, ...m}, EDIT.pk);
+  }
+  for(const e of (field.entries||[])){
+    delete e._open; delete e._locked;
+    if(!e.money) continue;
+    const plain = MONEY_F.some(f => e[f]);
+    if(plain && EDIT && EDIT.pk){ const x = {}; for(const f of MONEY_F) x[f] = e[f] || ""; e.sealed = await encryptJSON(x, EDIT.pk); }
+    for(const f of MONEY_F) if(f in e) e[f] = "";   /* never write the text in the clear (or a lock placeholder) */
+  }
+}
 /* the shared password only opens the door (editkey.gate); the data itself needs a personal login (startEdit -> loadAll) */
 async function unlock(pw){
   if(!(window.crypto && crypto.subtle)) throw new Error("no webcrypto");
@@ -760,6 +801,7 @@ async function unlock(pw){
 async function loadAll(key){
   const e = await fetchEnc(CONF.data, true); if(!e) throw new Error("no data");
   const data = await decryptJSON(e, key);
+  if(EDIT && EDIT.pk) await mergeMoney(data, EDIT.pk);
   PW = key; DATA = data; normalize(data);
   applyChrome(); route();
   await loadField(); route(true);
@@ -797,6 +839,9 @@ const ST = {
     gateNote:"開いたページと時刻、書いた記録は名前つきで残ります。", menuTitle:"ログイン中", staffBtn:"担当者の管理", editLogBtn:"編集の記録", logBtn:"閲覧履歴", myPwBtn:"自分のパスワードを変える", close:"閉じる",
     staffTitle:"担当者の管理", adminOnly:"管理者だけが使えます。", staffNone:"まだ担当者がいません。下から追加してください。",
     staffMsg:"名前とメールアドレスを追加すると「初回コード」が出ます。それを本人に伝えてください。本人は初回コードでログインすると、自分のパスワードを決めます（管理者にも見えません）。パスワードを忘れた人は「リセット」で新しい初回コードを出します。",
+    priceTag:"価格を見られる", priceAdd:"価格・金額を見られるようにする（管理者は常に見られます）", priceOn:"価格を見せる", priceOff:"価格を隠す",
+    priceSet:(n,c)=>`${n} さんの価格の見え方を変えました。${c?`新しい初回コード ${c} を本人に伝えてください（自分のパスワードを決め直します）。`:""}`,
+    moneyChk:"価格・金額を含む（価格を見られる人だけが読めます）", moneyLocked:"🔒 価格を含む記録", moneyLockedText:"この記録は、価格を見られる人だけが読めます。", moneyTag:"価格あり",
     addStaff:"担当者を追加", staffName:"名前（記録に出る名前）", staffMail:"メールアドレス", makeAdmin:"管理者にする（担当者の管理・記録・履歴が見られます）", add:"追加する",
     codeLabel:"初回コード", selfDone:"本人がパスワードを決めました", notYet:"本人はまだパスワードを決めていません", adminTag:"管理者", you:"（自分）",
     reset:"リセット", resetQ:"新しいコードにする？", del:"削除", delQ:"本当に削除？",
@@ -815,6 +860,9 @@ const ST = {
     gateNote:"ระบบจะบันทึกหน้าที่เปิด เวลา และข้อมูลที่บันทึก พร้อมชื่อของคุณ", menuTitle:"กำลังใช้งาน", staffBtn:"จัดการผู้ใช้", editLogBtn:"ประวัติการแก้ไข", logBtn:"ประวัติการเปิดดู", myPwBtn:"เปลี่ยนรหัสผ่านของฉัน", close:"ปิด",
     staffTitle:"จัดการผู้ใช้", adminOnly:"ใช้ได้เฉพาะผู้ดูแล", staffNone:"ยังไม่มีผู้ใช้ กรุณาเพิ่มด้านล่าง",
     staffMsg:"เมื่อเพิ่มชื่อและอีเมล ระบบจะแสดง \"รหัสครั้งแรก\" ให้แจ้งเจ้าตัว เมื่อเข้าด้วยรหัสครั้งแรก เจ้าตัวจะตั้งรหัสผ่านของตัวเอง (ผู้ดูแลก็มองไม่เห็น) ถ้าลืมรหัสผ่าน ให้กด \"รีเซ็ต\"",
+    priceTag:"ดูราคาได้", priceAdd:"ให้ดูราคา・จำนวนเงินได้ (ผู้ดูแลดูได้เสมอ)", priceOn:"ให้ดูราคา", priceOff:"ซ่อนราคา",
+    priceSet:(n,c)=>`เปลี่ยนการดูราคาของ ${n} แล้ว${c?` รหัสครั้งแรกใหม่คือ ${c} กรุณาแจ้งเจ้าตัว (ต้องตั้งรหัสผ่านใหม่)`:""}`,
+    moneyChk:"มีราคา・จำนวนเงิน (เฉพาะคนที่ดูราคาได้จะอ่านได้)", moneyLocked:"🔒 บันทึกที่มีราคา", moneyLockedText:"บันทึกนี้อ่านได้เฉพาะคนที่ดูราคาได้", moneyTag:"มีราคา",
     addStaff:"เพิ่มผู้ใช้", staffName:"ชื่อ (แสดงในบันทึก)", staffMail:"อีเมล", makeAdmin:"ตั้งเป็นผู้ดูแล", add:"เพิ่ม",
     codeLabel:"รหัสครั้งแรก", selfDone:"เจ้าตัวตั้งรหัสผ่านแล้ว", notYet:"เจ้าตัวยังไม่ได้ตั้งรหัสผ่าน", adminTag:"ผู้ดูแล", you:"(ตัวเอง)",
     reset:"รีเซ็ต", resetQ:"ออกรหัสใหม่?", del:"ลบ", delQ:"ยืนยันการลบ?",
@@ -853,10 +901,13 @@ async function startEdit(email, pw, quiet){
   try{ dkey = (await decryptJSON(e.dk, k.token)).key; }
   catch(_){ const nt = e.rot ? await rotToken(e.rot, k.token) : null; if(nt){ try{ dkey = (await decryptJSON(e.dk, nt)).key; k.token = nt; }catch(_){} } }
   if(!dkey) throw new Error("tokenBad");
+  /* price key (2026-12-03): admins reach it through editkey.pkA (sealed with asec); others only if the admin put it in their own key (k.pk) */
+  let pk = k.pk || null;
+  if(!pk && e.pkA && k.asec){ try{ pk = (await decryptJSON(e.pkA, k.asec)).pk; }catch(_){} }
   let staff = null;
   if(k.role==="admin"){ try{ staff = (await decryptJSON(e.admin, k.asec)).staff || []; }catch(_){ staff = []; } }
   EDIT = {token:k.token, owner:k.owner, repo:k.repo, branch:k.branch||"main", name:k.name, email:k.email, role:k.role||"staff", who:k.id, mid, asec:k.asec||null, staff,
-    selfMids: new Set(Object.keys(e.keys).filter(m=>e.keys[m].self)), mustSet: !entry.self, code: entry.self ? null : pw};
+    selfMids: new Set(Object.keys(e.keys).filter(m=>e.keys[m].self)), mustSet: !entry.self, code: entry.self ? null : pw, pk, pkOwn: !!k.pk};
   if(!DATA || PW !== dkey) await loadAll(dkey);
   else { applyChrome(); if(!quiet) route(); }
   vlAfterLogin();
@@ -912,11 +963,11 @@ async function writeEditKey(staff, resetIds){
   const base = {owner:EDIT.owner, repo:EDIT.repo, token:EDIT.token, branch:EDIT.branch};
   for(let attempt=0; attempt<4; attempt++){
     const cur = await gh("GET", CONF.editkey), curJ = cur ? JSON.parse(ghText(cur)) : null;
-    const out = {v:3, admin: await encryptJSON({staff}, EDIT.asec), keys:{}, ...(curJ ? Object.fromEntries(["rot","dk","gate"].filter(x=>curJ[x]).map(x=>[x, curJ[x]])) : {})};
+    const out = {v:3, admin: await encryptJSON({staff}, EDIT.asec), keys:{}, ...(curJ ? Object.fromEntries(["rot","dk","gate","pkA"].filter(x=>curJ[x]).map(x=>[x, curJ[x]])) : {})};
     for(const s of staff){
       const old = curJ && curJ.v===3 && curJ.keys && curJ.keys[s.mid];
       out.keys[s.mid] = (old && old.self && !(resetIds||[]).includes(s.id)) ? old
-        : await encryptJSON({...base, id:s.id, name:s.name, email:s.email, role:s.admin?"admin":"staff", ...(s.admin?{asec:EDIT.asec}:{})}, pinPass(s.code));
+        : await encryptJSON({...base, id:s.id, name:s.name, email:s.email, role:s.admin?"admin":"staff", ...(s.admin?{asec:EDIT.asec}:{}), ...((s.price && !s.admin && EDIT.pk)?{pk:EDIT.pk}:{})}, pinPass(s.code));
     }
     try{ await putFile(CONF.editkey, JSON.stringify(out), cur && cur.sha, "editkey: staff list"); }
     catch(e){ if(e.status===409 || e.status===422) continue; throw e; }
@@ -927,7 +978,7 @@ async function writeEditKey(staff, resetIds){
 }
 /* the person seals the write key with their own password (only their entry changes) */
 async function setOwnPin(pw){
-  const sealed = {...await encryptJSON({owner:EDIT.owner, repo:EDIT.repo, token:EDIT.token, branch:EDIT.branch, id:EDIT.who, name:EDIT.name, email:EDIT.email, role:EDIT.role, ...(EDIT.asec?{asec:EDIT.asec}:{})}, pinPass(pw)), self:true};
+  const sealed = {...await encryptJSON({owner:EDIT.owner, repo:EDIT.repo, token:EDIT.token, branch:EDIT.branch, id:EDIT.who, name:EDIT.name, email:EDIT.email, role:EDIT.role, ...(EDIT.asec?{asec:EDIT.asec}:{}), ...((EDIT.pkOwn && EDIT.pk)?{pk:EDIT.pk}:{})}, pinPass(pw)), self:true};
   for(let attempt=0; attempt<4; attempt++){
     const cur = await gh("GET", CONF.editkey), j = cur ? JSON.parse(ghText(cur)) : null;
     if(!j || j.v!==3 || !j.keys || !j.keys[EDIT.mid]) throw new Error("noUser");
@@ -965,9 +1016,9 @@ function renderStaff(msg, isErr){
   if(!EDIT || EDIT.role!=="admin"){ main.innerHTML = `<div class="card"><h2>${esc(stt("staffTitle"))}</h2><p class="sub">${esc(stt("adminOnly"))}</p></div>`; return; }
   const staff = EDIT.staff || [], self = EDIT.selfMids || new Set();
   const row = s => `<li style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 2px" data-sid="${esc(s.id)}">
-      <span style="min-width:12em"><b>${esc(s.name)}</b>${s.admin?` <span class="tag" style="margin:0">${esc(stt("adminTag"))}</span>`:""}${s.id===EDIT.who?` <span class="sub">${esc(stt("you"))}</span>`:""}<br><span class="sub" style="font-size:12.5px">${esc(s.email)}</span></span>
+      <span style="min-width:12em"><b>${esc(s.name)}</b>${s.admin?` <span class="tag" style="margin:0">${esc(stt("adminTag"))}</span>`:""}${(s.price && !s.admin)?` <span class="tag" style="margin:0">${esc(stt("priceTag"))}</span>`:""}${s.id===EDIT.who?` <span class="sub">${esc(stt("you"))}</span>`:""}<br><span class="sub" style="font-size:12.5px">${esc(s.email)}</span></span>
       ${self.has(s.mid) ? `<span class="tag done" style="margin:0">${esc(stt("selfDone"))}</span>` : `<span>${esc(stt("codeLabel"))} <b class="num">${esc(s.code)}</b> <span class="sub" style="font-size:12.5px">（${esc(stt("notYet"))}）</span></span>`}
-      ${s.id===EDIT.who ? "" : `<span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn small ghost" data-act="reset">${esc(stt("reset"))}</button><button type="button" class="btn small ghost" data-act="del">${esc(stt("del"))}</button></span>`}</li>`;
+      ${s.id===EDIT.who ? "" : `<span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">${(!s.admin && EDIT.pk) ? `<button type="button" class="btn small ghost" data-act="price">${esc(stt(s.price ? "priceOff" : "priceOn"))}</button>` : ""}<button type="button" class="btn small ghost" data-act="reset">${esc(stt("reset"))}</button><button type="button" class="btn small ghost" data-act="del">${esc(stt("del"))}</button></span>`}</li>`;
   main.innerHTML = `<a class="back" href="#">← ホーム</a><div class="card"><h2>${esc(stt("staffTitle"))} <span class="sub" style="font-size:14px">${esc(stt("count")(staff.length))}</span></h2>
     <p class="sub" style="margin:0 0 10px">${esc(stt("staffMsg"))}</p>
     ${msg?`<p class="${isErr?"err":"okmsg"}" id="stMsg">${esc(msg)}</p>`:`<p class="err" id="stMsg"></p>`}
@@ -976,6 +1027,7 @@ function renderStaff(msg, isErr){
       <label class="field">${esc(stt("staffName"))}<input id="stName" type="text" autocomplete="off"></label>
       <label class="field">${esc(stt("staffMail"))}<input id="stMail" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <label style="font-size:13.5px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="stAdm"> ${esc(stt("makeAdmin"))}</label>
+      ${EDIT.pk ? `<label style="font-size:13.5px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="stPrice"> ${esc(stt("priceAdd"))}</label>` : ""}
       <div class="actions"><button type="button" class="btn" id="stAdd">${esc(stt("add"))}</button></div></div>`;
   const $ = id => document.getElementById(id), say = (m, bad) => { const el = $("stMsg"); el.className = bad ? "err" : "okmsg"; el.textContent = m; el.scrollIntoView({block:"center"}); };
   let busy = false;
@@ -993,13 +1045,17 @@ function renderStaff(msg, isErr){
     if(staff.some(s=>s.email===email)) return say(stt("mailDup"), true);
     if(staff.some(s=>s.name===name)) return say(stt("nameDup"), true);
     const id = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2,6), code = newCode(), mid = await mailId(email);
-    save([...staff, {id, name, email, mid, code, admin}], stt("addedCode")(name, code));
+    const price = !!($("stPrice") && $("stPrice").checked);
+    save([...staff, {id, name, email, mid, code, admin, ...(price?{price:true}:{})}], stt("addedCode")(name, code));
   });
   $("stMail").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); $("stAdd").click(); } });
   const list = $("stList");
   if(list) list.addEventListener("click", e=>{
     const b = e.target.closest("button[data-act]"); if(!b) return;
     const id = b.closest("li[data-sid]").dataset.sid, s = staff.find(x=>x.id===id); if(!s || id===EDIT.who) return;
+    /* price on/off: a key the person already re-sealed with their own password can only change by a reset (new first-time code) */
+    if(b.dataset.act==="price"){ const on = !s.price, mustReset = self.has(s.mid), code = mustReset ? newCode() : null;
+      save(staff.map(x=>x.id===id?{...x, price:on, ...(code?{code}:{})}:x), stt("priceSet")(s.name, code), mustReset ? [id] : []); return; }
     if(b.dataset.act==="reset"){ if(armed(b, stt("resetQ"))){ const code = newCode(); save(staff.map(x=>x.id===id?{...x, code}:x), stt("resetDone")(s.name, code), [id]); } }
     else if(b.dataset.act==="del"){ if(armed(b, stt("delQ"))) save(staff.filter(x=>x.id!==id)); }
   });
@@ -1277,7 +1333,8 @@ async function updateField(mutate, message){
     const data = cur ? await decryptJSON(JSON.parse(ghText(cur)), PW) : {entries:[]};
     if(!data.entries) data.entries = [];
     mutate(data);
-    try{ await putFile(CONF.field, JSON.stringify(await encryptJSON(data, PW)), cur && cur.sha, message); FIELD = data; rebuild(); return; }
+    await sealMoney(data);
+    try{ await putFile(CONF.field, JSON.stringify(await encryptJSON(data, PW)), cur && cur.sha, message); await openMoney(data); FIELD = data; rebuild(); return; }
     catch(e){ if(e.status!==409 && e.status!==422) throw e; }
   }
   throw new Error("conflict");
@@ -1857,6 +1914,7 @@ function formHTML(){
     <div class="row2"><label class="field">${esc(t("fLot"))}<input id="fLot" type="text" value="${esc(f.lot||"")}"></label><label class="field">${esc(t("fQty"))}<input id="fQty" type="number" inputmode="numeric" min="0" value="${esc(f.qty||"")}"></label></div>
     <label class="field">${esc(t("fText"))}<textarea id="fText" placeholder="${esc(t("fTextPh"))}">${esc(f.text||"")}</textarea></label>
     <label class="field">${esc(t("fPhotos"))}<input id="fPhotos" type="file" accept="image/*" multiple></label><div class="previews" id="fPrev"></div>
+    ${(EDIT && EDIT.pk) ? `<label style="font-size:13.5px;display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="fMoney"${f.money?" checked":""}> ${esc(stt("moneyChk"))}</label>` : ""}
     <div class="actions"><button class="btn" type="button" id="fSave">${esc(t("save"))}</button><button class="btn ghost" type="button" id="fCancel">${esc(t("cancel"))}</button></div>
     <div class="err" id="fErr"></div></div>`;
 }
@@ -1868,7 +1926,7 @@ function wireForm(){
   const prev = () => { $("fPrev").innerHTML = files.map(f=>`<img src="${URL.createObjectURL(f)}" alt="">`).join(""); };
   prev();
   const keep = () => { FORM.type = $("fType").value; FORM.date = $("fDate").value; FORM.lot = $("fLot").value; FORM.qty = $("fQty").value; FORM.text = $("fText").value;
-    if($("fTitle")) FORM.title = $("fTitle").value; if($("fStatus")) FORM.status = $("fStatus").value; if($("fProd")) FORM.pid = $("fProd").value || null; };
+    if($("fTitle")) FORM.title = $("fTitle").value; if($("fStatus")) FORM.status = $("fStatus").value; if($("fProd")) FORM.pid = $("fProd").value || null; if($("fMoney")) FORM.money = $("fMoney").checked; };
   box.querySelectorAll("input,select,textarea").forEach(el => el.addEventListener("input", ()=>{ keep(); $("fErr").textContent = ""; }));
   $("fType").addEventListener("change", ()=>{ keep(); route(true); });
   $("fPhotos").addEventListener("change", e => { const add = [...e.target.files]; if(files.length + add.length > 4){ $("fErr").textContent = t("tooMany"); } files.push(...add.slice(0, 4-files.length)); e.target.value = ""; prev(); });
@@ -1884,7 +1942,7 @@ function wireForm(){
       for(const file of files){ const id = newId(); const data = await shrinkPhoto(file); await putFile(`${CONF.photos}${id}.enc.json`, JSON.stringify(await encryptJSON({type:"image/jpeg", data}, PW)), null, `photo: ${f.pid||f.parent||""} by ${EDIT.name}`); PHOTOS.set(id, `data:image/jpeg;base64,${data}`); photoIds.push(id); }
       const isIssue = f.type==="issue";
       const entry = {id:newId(), product:f.pid||null, customer:p ? p.customer : (f.customer||null), type:f.type, parent:f.parent||null, title:isIssue ? ((f.title||"").trim()||null) : null, status:isIssue ? (f.status||"未対応") : null,
-        date:f.date||today(), lot:(f.lot||"").trim()||null, qty:f.qty?Number(f.qty):null, text:f.text.trim(), photos:photoIds, author:EDIT.name, createdAt:new Date().toISOString()};
+        date:f.date||today(), lot:(f.lot||"").trim()||null, qty:f.qty?Number(f.qty):null, text:f.text.trim(), photos:photoIds, author:EDIT.name, createdAt:new Date().toISOString(), ...((f.money && EDIT.pk) ? {money:true} : {})};
       await updateField(d => d.entries.push(entry), `field: ${entry.type} ${entry.product||entry.parent||""} by ${EDIT.name}`);
       FORM = null; FLASH = t("saved");
       if(f.pickProduct){ location.hash = "#e/" + encodeURIComponent(entry.id); }
