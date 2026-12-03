@@ -845,7 +845,7 @@ async function startEdit(email, pw, quiet){
   let k; try{ k = await decryptJSON(entry, pinPass(pw)); }catch(_){ throw new Error(entry.self ? "pwWrong2" : "pwWrong"); }
   const probe = tok => fetch(`https://api.github.com/repos/${k.owner}/${k.repo}`, {headers:{Authorization:`Bearer ${tok}`, Accept:"application/vnd.github+json"}});
   let r = await probe(k.token);
-  if(r.status===401 && e.rot){ const nt = await rotToken(e.rot, k.token); if(nt){ k.token = nt; r = await probe(nt); } }
+  if(!r.ok && e.rot){   /* 401 = expired; 403/404 = token no longer covers the repo (e.g. repo re-created 2026-12-03) */ const nt = await rotToken(e.rot, k.token); if(nt){ k.token = nt; r = await probe(nt); } }
   if(!r.ok) throw new Error("tokenBad");
   /* data key: sealed under the current GitHub token; an older token reaches it through editkey.rot */
   if(!e.dk) throw new Error("notReady");
