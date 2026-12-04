@@ -160,6 +160,17 @@ td.num,th.num{text-align:right}
 .pagebar button{font:inherit;font-size:12.5px;padding:4px 10px;border:1px solid var(--line2);background:var(--card);color:var(--fg);border-radius:6px}
 .zoomwrap{overflow:auto;max-height:80vh;border-radius:8px}
 .zoomwrap img.zoomed{width:200%;max-width:none}
+/* 2026-12-04 flow chart lightbox (tap a page -> full screen) */
+.doc .pages img.flb{cursor:zoom-in}
+.flbox{position:fixed;inset:0;z-index:9999;background:#111;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none}
+.flbox .flbar{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px 14px;color:#eee;font-size:13px}
+.flbox .flt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flbox .flx{font:inherit;font-size:15px;padding:8px 14px;border:1px solid #555;background:#222;color:#fff;border-radius:8px}
+.flbox .flstage{flex:1;position:relative;overflow:hidden;touch-action:none}
+.flbox .flstage img{position:absolute;left:50%;top:50%;max-width:100%;max-height:100%;width:auto;height:auto;background:#fff;border:0;border-radius:0;transform-origin:center center;will-change:transform;-webkit-user-drag:none}
+.flbox .flnav{position:absolute;top:50%;margin-top:-26px;width:44px;height:52px;border:0;border-radius:10px;background:rgba(0,0,0,.45);color:#fff;font-size:30px;line-height:1}
+.flbox .flprev{left:6px}.flbox .flnext{right:6px}
+.flbox .flnav[hidden]{display:none}
 .list{list-style:none;margin:0;padding:0}
 .list li{border-bottom:1px solid var(--line)}
 .list li:last-child{border-bottom:0}
@@ -522,7 +533,7 @@ a.chip{text-decoration:none}
 </div>
 
 <script>
-const CONF = { data:"data.enc.json", flow:"flow.enc.json", field:"field.enc.json", photos:"photos/", editkey:"editkey.enc.json", chem:"chem.enc.json", today:"today.enc.json", visitors:"visitors.enc.json", overtime:"overtime.enc.json", maint:"maint.enc.json", money:"money.enc.json", repoDir:"beta/", build:"2026-12-03" };
+const CONF = { data:"data.enc.json", flow:"flow.enc.json", field:"field.enc.json", photos:"photos/", editkey:"editkey.enc.json", chem:"chem.enc.json", today:"today.enc.json", visitors:"visitors.enc.json", overtime:"overtime.enc.json", maint:"maint.enc.json", money:"money.enc.json", repoDir:"beta/", build:"2026-12-04" };
 /* 2026-12-03: PW = the data key (long random, only reachable after a personal login: editkey.dk = enc({key}, GitHub token)).
    GATE = the shared viewing password; it only checks editkey.gate and salts the personal keys (mailId / pinPass). */
 let GATE = null;
@@ -552,7 +563,7 @@ const T = {
     priceT:"価格", current:"今の単価", since:"いつから", fixed:"固定価格", sampleClass:"サンプル品の価格区分", history:"価格の経緯", volume:"直近12か月の数量", perPc:"B/個",
     quote:"見積", profit:"利益", lot:"ロット", total:"一式", basis:"根拠", book:"見積ブック", tiers:"処理数量別の参考単価（合計 個/回）", tierCol:"1 回の処理数量", alt:"他案・下限", prev:"前回の見積",
     similar:"似ている図面",
-    flowTitle:"標準の工程（FF Black）", flowSub:"枠工程は 1 回あたりの時間。工程順は現場の指示書を優先してください。", docsTitle:"公式フローチャート", docsSub:"指で拡大できます。この会社・製品の工程フローです。", noFlow:"この会社・製品の公式フローチャートはまだ登録されていません。", flowOpen:"開く", dwgTitle:"図面", dwgOpen:"図面を見る", dwgClose:"閉じる", dwgConf:"機密の表示がある図面なので、画像は載せていません。下の保存場所で見てください。", dwgConfLock:"機密の図面です。許可された人だけが見られます（見たい人は管理者に頼んでください）。", dwgConfOk:"機密の図面です。許可された人だけに見えています。社外に出さないでください。", loading:"読み込み中…", loadFail:"読み込みに失敗しました。通信状態を確認して開き直してください。", zoom:"拡大", unzoom:"元に戻す", page:"ページ",
+    flowTitle:"標準の工程（FF Black）", flowSub:"枠工程は 1 回あたりの時間。工程順は現場の指示書を優先してください。", docsTitle:"公式フローチャート", docsSub:"画像をタップすると全画面で見られます（2本指・ダブルタップで拡大、左右スワイプでページ送り）。この会社・製品の工程フローです。", flbClose:"閉じる", noFlow:"この会社・製品の公式フローチャートはまだ登録されていません。", flowOpen:"開く", dwgTitle:"図面", dwgOpen:"図面を見る", dwgClose:"閉じる", dwgConf:"機密の表示がある図面なので、画像は載せていません。下の保存場所で見てください。", dwgConfLock:"機密の図面です。許可された人だけが見られます（見たい人は管理者に頼んでください）。", dwgConfOk:"機密の図面です。許可された人だけに見えています。社外に出さないでください。", loading:"読み込み中…", loadFail:"読み込みに失敗しました。通信状態を確認して開き直してください。", zoom:"拡大", unzoom:"元に戻す", page:"ページ",
     issueMaster:"登録済みの問題", fieldRec:"現場の記録", cautions:"この仕上げで注意する点", noIssue:"記録はありません。",
     addIssue:"＋ 問題・不良を記録", addAction:"＋ 対策・処置を記録", addMemo:"＋ メモ・注意点を書く",
     types:{issue:"問題・不良",action:"対策・処置",memo:"作業メモ・注意点",scan:"AIで読む資料",receipt:"受入・現品票",inspection:"検査表",event:"できごと"},
@@ -585,7 +596,7 @@ const T = {
     priceT:"", current:"", since:"", fixed:"", sampleClass:"", history:"", volume:"", perPc:"",
     quote:"", profit:"", lot:"ล็อต", total:"", basis:"", book:"", tiers:"", tierCol:"", alt:"", prev:"",
     similar:"แบบที่คล้ายกัน",
-    flowTitle:"ขั้นตอนมาตรฐาน (FF Black)", flowSub:"งานต่อรอบ = เวลาต่อ 1 รอบ ลำดับจริงให้ยึดตามใบสั่งงานหน้างาน", docsTitle:"แผนผังกระบวนการอย่างเป็นทางการ", docsSub:"ใช้นิ้วขยายได้ ผังกระบวนการของบริษัท/ชิ้นงานนี้", noFlow:"ยังไม่มีผังกระบวนการของบริษัท/ชิ้นงานนี้", flowOpen:"เปิด", dwgTitle:"แบบ", dwgOpen:"ดูแบบ", dwgClose:"ปิด", dwgConf:"แบบนี้มีเครื่องหมายลับ จึงไม่แสดงรูป กรุณาดูที่ตำแหน่งไฟล์ด้านล่าง", dwgConfLock:"แบบลับ ดูได้เฉพาะคนที่ได้รับอนุญาต (ถ้าต้องการดู กรุณาขอผู้ดูแล)", dwgConfOk:"แบบลับ แสดงเฉพาะคนที่ได้รับอนุญาต ห้ามนำออกนอกบริษัท", loading:"กำลังโหลด…", loadFail:"โหลดไม่สำเร็จ กรุณาตรวจสอบสัญญาณแล้วเปิดใหม่", zoom:"ขยาย", unzoom:"ย่อกลับ", page:"หน้า",
+    flowTitle:"ขั้นตอนมาตรฐาน (FF Black)", flowSub:"งานต่อรอบ = เวลาต่อ 1 รอบ ลำดับจริงให้ยึดตามใบสั่งงานหน้างาน", docsTitle:"แผนผังกระบวนการอย่างเป็นทางการ", docsSub:"แตะที่รูปเพื่อดูเต็มจอ (ใช้ 2 นิ้วหรือแตะ 2 ครั้งเพื่อขยาย ปัดซ้าย/ขวาเพื่อเปลี่ยนหน้า) ผังกระบวนการของบริษัท/ชิ้นงานนี้", flbClose:"ปิด", noFlow:"ยังไม่มีผังกระบวนการของบริษัท/ชิ้นงานนี้", flowOpen:"เปิด", dwgTitle:"แบบ", dwgOpen:"ดูแบบ", dwgClose:"ปิด", dwgConf:"แบบนี้มีเครื่องหมายลับ จึงไม่แสดงรูป กรุณาดูที่ตำแหน่งไฟล์ด้านล่าง", dwgConfLock:"แบบลับ ดูได้เฉพาะคนที่ได้รับอนุญาต (ถ้าต้องการดู กรุณาขอผู้ดูแล)", dwgConfOk:"แบบลับ แสดงเฉพาะคนที่ได้รับอนุญาต ห้ามนำออกนอกบริษัท", loading:"กำลังโหลด…", loadFail:"โหลดไม่สำเร็จ กรุณาตรวจสอบสัญญาณแล้วเปิดใหม่", zoom:"ขยาย", unzoom:"ย่อกลับ", page:"หน้า",
     issueMaster:"ปัญหาที่ลงทะเบียนไว้", fieldRec:"บันทึกจากหน้างาน", cautions:"ข้อควรระวังสำหรับผิวเคลือบนี้", noIssue:"ยังไม่มีบันทึก",
     addIssue:"＋ บันทึกปัญหา/ของเสีย", addAction:"＋ บันทึกการแก้ไข", addMemo:"＋ เขียนบันทึก/ข้อควรระวัง",
     types:{issue:"ปัญหา/ของเสีย",action:"การแก้ไข",memo:"บันทึกงาน/ข้อควรระวัง",scan:"เอกสารให้ AI อ่าน",receipt:"รับเข้า・ป้ายสินค้า",inspection:"ตารางตรวจสอบ",event:"เหตุการณ์"},
@@ -2089,7 +2100,50 @@ function fillFlowDoc(b, d){
   flowPages(d).then(pg=>{
     box.innerHTML = pg.map((src,j)=>`<div><div class="zoomwrap"><img src="${src}" alt="${esc(d.id)} p${j+1}" loading="lazy"></div><div class="pagebar"><span>${esc(t("page"))} ${j+1}/${pg.length}</span><button type="button" class="zoombtn">${esc(t("zoom"))}</button></div></div>`).join("");
     box.querySelectorAll(".zoombtn").forEach(btn=>btn.addEventListener("click",()=>{ const img = btn.closest("div").previousElementSibling.querySelector("img"); const z = img.classList.toggle("zoomed"); btn.textContent = z ? t("unzoom") : t("zoom"); }));
+    box.querySelectorAll(".zoomwrap img").forEach((img,j)=>{ img.classList.add("flb"); img.addEventListener("click",()=>openFlowBox(pg, j, d.title[LANG]||d.title.ja)); });
   }).catch(()=>{ box.innerHTML = `<p class="note">${esc(t("loadFail"))}</p>`; });
+}
+/* 2026-12-04: flow chart lightbox. Tap a page -> that page alone, full screen. Pinch / double-tap / wheel zoom, drag when zoomed,
+   swipe or ‹ › for other pages, × / Esc / the phone's Back closes (a history entry is pushed; the hash stays, so route() is not triggered). */
+let FLB = null;
+function closeFlowBox(){ if(!FLB) return; FLB.remove(); FLB = null; document.body.style.overflow = ""; document.removeEventListener("keydown", flbKey); }
+function flbKey(e){ if(!FLB) return; if(e.key==="Escape") history.back(); else if(e.key==="ArrowLeft") FLB._go(-1); else if(e.key==="ArrowRight") FLB._go(1); }
+window.addEventListener("popstate", ()=>{ if(FLB) closeFlowBox(); });
+function openFlowBox(pages, i, title){
+  if(FLB) closeFlowBox();
+  const el = document.createElement("div"); el.className = "flbox";
+  el.innerHTML = `<div class="flbar"><span class="flt"></span><button type="button" class="flx">✕ ${esc(t("flbClose"))}</button></div><div class="flstage"><img alt=""><button type="button" class="flnav flprev" aria-label="prev">‹</button><button type="button" class="flnav flnext" aria-label="next">›</button></div>`;
+  document.body.appendChild(el); document.body.style.overflow = "hidden"; FLB = el;
+  history.pushState({flb:1}, "");
+  const img = el.querySelector("img"), st = el.querySelector(".flstage"), lab = el.querySelector(".flt");
+  let s = 1, x = 0, y = 0;
+  const apply = () => { img.style.transform = `translate(-50%,-50%) translate(${x}px,${y}px) scale(${s})`; };
+  const show = k => { i = (k + pages.length) % pages.length; img.src = pages[i]; s = 1; x = 0; y = 0; apply(); lab.textContent = pages.length > 1 ? `${title}　${t("page")} ${i+1}/${pages.length}` : title; };
+  el._go = dk => { if(pages.length > 1) show(i + dk); };
+  el.querySelectorAll(".flnav").forEach(b => b.hidden = pages.length < 2);
+  el.querySelector(".flprev").addEventListener("click", e => { e.stopPropagation(); el._go(-1); });
+  el.querySelector(".flnext").addEventListener("click", e => { e.stopPropagation(); el._go(1); });
+  el.querySelector(".flx").addEventListener("click", () => history.back());
+  document.addEventListener("keydown", flbKey);
+  /* zoom keeping the point (cx,cy) (client coords) still */
+  const zoomAt = (ns, cx, cy, from) => { const r = st.getBoundingClientRect(), ox = cx - r.left - r.width/2, oy = cy - r.top - r.height/2;
+    const b = from || {s, x, y}; ns = Math.min(6, Math.max(1, ns));
+    x = ox - (ox - b.x) * ns / b.s; y = oy - (oy - b.y) * ns / b.s; s = ns; if(s === 1){ x = 0; y = 0; } apply(); };
+  const pts = new Map(); let one = null, two = null, lastTap = 0, moved = false;
+  st.addEventListener("pointerdown", e => { if(e.target.closest(".flnav")) return; st.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pts.size === 1){ one = {x0:e.clientX, y0:e.clientY, px:x, py:y}; moved = false; }
+    if(pts.size === 2){ const [a,b] = [...pts.values()]; two = {d:Math.hypot(a.x-b.x, a.y-b.y)||1, s, x, y}; one = null; moved = true; } });
+  st.addEventListener("pointermove", e => { if(!pts.has(e.pointerId)) return; pts.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pts.size === 2 && two){ const [a,b] = [...pts.values()]; zoomAt(two.s * Math.hypot(a.x-b.x, a.y-b.y) / two.d, (a.x+b.x)/2, (a.y+b.y)/2, two); return; }
+    if(one){ const dx = e.clientX - one.x0, dy = e.clientY - one.y0; if(Math.abs(dx) + Math.abs(dy) > 8) moved = true; if(s > 1){ x = one.px + dx; y = one.py + dy; apply(); } } });
+  const up = e => { if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+    if(two){ if(pts.size < 2){ two = null; if(s < 1.05){ s = 1; x = 0; y = 0; apply(); } } return; }
+    if(one && pts.size === 0){ const dx = e.clientX - one.x0, dy = e.clientY - one.y0; one = null;
+      if(s === 1 && moved && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3){ el._go(dx < 0 ? 1 : -1); return; }
+      if(!moved){ const now = Date.now(); if(now - lastTap < 320){ lastTap = 0; if(s > 1){ s = 1; x = 0; y = 0; apply(); } else zoomAt(2.5, e.clientX, e.clientY); } else lastTap = now; } } };
+  st.addEventListener("pointerup", up); st.addEventListener("pointercancel", up);
+  st.addEventListener("wheel", e => { e.preventDefault(); zoomAt(s * (e.deltaY < 0 ? 1.2 : 1/1.2), e.clientX, e.clientY); }, {passive:false});
+  show(i);
 }
 
 /* ---------- 製品の図面（2026-11-28：見積依頼メールの添付図面。画像は <repoDir>dwg/<id>.enc.json、conf は機密表示ありで画像なし） ---------- */
