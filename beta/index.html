@@ -264,6 +264,35 @@ button.pcard{font:inherit;color:inherit;text-align:left;padding:0;cursor:pointer
 .backmenu:hover{border-color:var(--accent)}
 #docsCard{border-left:5px solid #fac775} [data-theme="light"] #docsCard{border-left-color:#854f0b}
 
+/* meet: meeting summaries (meet.enc.json, meet\meet_publish.ps1), 2026-12-07 */
+.m-meet{--sec:#c9a3e6} [data-theme="light"] .m-meet{--sec:#6b3fa0}
+#meetHead{border-left:5px solid #c9a3e6} [data-theme="light"] #meetHead{border-left-color:#6b3fa0}
+.meet-h{margin:18px 4px 8px;font-size:14px;color:var(--muted)}
+.meet-back{margin:0 4px 8px;font-size:14px}
+a.meet-card{display:block;color:inherit;text-decoration:none}
+.meet-card h2,#meetHead h2{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.meet-date{font-size:13px;font-weight:600;color:var(--accent)}
+.meet-st{margin-left:auto;font-size:11px;font-weight:600;padding:1px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.meet-st.minutes{background:var(--accent);border-color:var(--accent);color:#fff}
+.meet-pts{margin:8px 0 0;padding:0;list-style:none}
+.meet-pts li{position:relative;margin:0 0 7px;padding-left:16px;font-size:14px;line-height:1.55}
+.meet-pts li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--line2)}
+.meet-pts li.ok::before{background:#3aa66a} .meet-pts li.warn::before{background:#e0a020} .meet-pts li.ng::before{background:#d9534f}
+.meet-pts.m li{font-size:13.5px}
+.meet-mh{margin:12px 0 0;font-size:12px;font-weight:600;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.meet-lock{margin:10px 0 0;font-size:12.5px}
+.meet-folder{margin:8px 0 0;font-size:12.5px;word-break:break-all} .meet-folder b{color:var(--muted);font-weight:600;margin-right:4px}
+.meet-folder code{font-size:12px}
+.meet-p summary{cursor:pointer;font-size:15px;list-style-position:outside}
+.meet-p summary .sub{margin-left:6px;font-weight:400}
+.meet-files{margin:10px 0 0;font-size:11.5px;word-break:break-all}
+.meet-act{padding:9px 0;border-top:1px solid var(--line)} .meet-act:first-child{border-top:0;padding-top:2px}
+.meet-act-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13.5px}
+.meet-act p{margin:4px 0 0;font-size:14px;line-height:1.5} .meet-act p.sub{font-size:11.5px} .meet-act p.meet-mt{font-size:13px;color:var(--muted)}
+.meet-ast{font-size:11px;font-weight:600;padding:1px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.meet-ast.check{background:color-mix(in srgb,var(--warn) 22%,var(--card));border-color:var(--warn);color:var(--ink,inherit)}
+.meet-ast.open{background:var(--accent);border-color:var(--accent);color:#fff}
+.meet-due{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--accent)} .meet-due.over{color:var(--warn)}
 /* maint: equipment / maintenance work list (maint.enc.json, maint\maint_publish.ps1), 2026-12-02 */
 .m-mnt{--sec:#7fb0e0} [data-theme="light"] .m-mnt{--sec:#1f5f99}
 #mntHead{border-left:5px solid #7fb0e0} [data-theme="light"] #mntHead{border-left-color:#1f5f99}
@@ -533,7 +562,7 @@ a.chip{text-decoration:none}
 </div>
 
 <script>
-const CONF = { data:"data.enc.json", flow:"flow.enc.json", field:"field.enc.json", photos:"photos/", editkey:"editkey.enc.json", chem:"chem.enc.json", today:"today.enc.json", visitors:"visitors.enc.json", overtime:"overtime.enc.json", maint:"maint.enc.json", money:"money.enc.json", repoDir:"beta/", build:"2026-12-04" };
+const CONF = { data:"data.enc.json", flow:"flow.enc.json", field:"field.enc.json", photos:"photos/", editkey:"editkey.enc.json", chem:"chem.enc.json", today:"today.enc.json", visitors:"visitors.enc.json", overtime:"overtime.enc.json", maint:"maint.enc.json", meet:"meet.enc.json", money:"money.enc.json", repoDir:"beta/", build:"2026-12-07" };
 /* 2026-12-03: PW = the data key (long random, only reachable after a personal login: editkey.dk = enc({key}, GitHub token)).
    GATE = the shared viewing password; it only checks editkey.gate and salts the personal keys (mailId / pinPass). */
 let GATE = null;
@@ -768,7 +797,7 @@ function renderLock(msg){
   document.getElementById("lockForm").addEventListener("submit", async e => { e.preventDefault(); const pw = document.getElementById("pw").value; document.getElementById("err").textContent = t("checking"); try{ await unlock(pw); ls.set("karte.pw", pw); }catch(_){ document.getElementById("err").textContent = t("wrong"); } });
   setTimeout(()=>{ const p=document.getElementById("pw"); if(p) p.focus(); }, 50);
 }
-function lock(){ ls.del("karte.pw"); ls.del("karte.editpw"); ls.del("karte.vlpw"); VLPRIV = null; VLPKCS8 = null; VL = null; VL_LOADING = null; PW=null; GATE=null; DATA=null; EDIT=null; FIELD={entries:[]}; FLOWDOCS=null; FLOW_LOADING=null; FLOWPG={}; CHEM=null; CHEM_LOADING=null; TODAY=null; VIS=null; OT=null; KEYS.clear(); renderLock(""); }
+function lock(){ ls.del("karte.pw"); ls.del("karte.editpw"); ls.del("karte.vlpw"); VLPRIV = null; VLPKCS8 = null; VL = null; VL_LOADING = null; PW=null; GATE=null; DATA=null; EDIT=null; FIELD={entries:[]}; FLOWDOCS=null; FLOW_LOADING=null; FLOWPG={}; CHEM=null; CHEM_LOADING=null; TODAY=null; VIS=null; OT=null; MEET=null; KEYS.clear(); renderLock(""); }
 /* money.enc.json (price key): {sources:[{i, products:[{k,v}], records:[{k,v}], customers:[{k,v}], events:[..]}]}; k = index inside DATA.sources[i] */
 async function mergeMoney(data, pk){
   try{
@@ -832,6 +861,7 @@ async function loadAll(key){
   loadVisitors().then(()=>{ if(!location.hash || location.hash.startsWith("#visitors")) route(true); }).catch(()=>{});
   loadOvertime().then(()=>{ if(!location.hash || location.hash.startsWith("#overtime")) route(true); }).catch(()=>{});
   loadMaint().then(()=>{ if(!location.hash || location.hash.startsWith("#maint")) route(true); }).catch(()=>{});
+  loadMeet().then(()=>{ if(!location.hash || location.hash.startsWith("#meet")) route(true); }).catch(()=>{});
 }
 
 /* ---------- edit mode ---------- */
@@ -1253,6 +1283,7 @@ function vlLabel(e){
   if(e.k==="visitors") return {href:"#visitors", text:"来客・予定", sub:""};
   if(e.k==="overtime") return {href:"#overtime", text:"残業予定", sub:""};
   if(e.k==="maint") return {href:"#maint", text:"設備・メンテナンス", sub:""};
+  if(e.k==="meet") return {href:`#meet${e.id?"/"+e.id:""}`, text:`会議・議事録${e.id?`（${e.id}）`:""}`, sub:""};
   if(e.k==="home") return {href:"#", text:"ホーム", sub:""};
   if(e.k==="staff") return {href:"#staff", text:"担当者の管理", sub:""};
   return {href:"#", text:`${e.k} ${e.id}`, sub:""};
@@ -1314,7 +1345,7 @@ function renderViewlog(msg, isErr){
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end">
         <label class="field" style="flex:1 1 140px;margin:0">人<select id="vfWho">${opt("","全員",VLF.who)}${names.map(n=>opt(n,n,VLF.who)).join("")}</select></label>
         <label class="field" style="flex:1 1 110px;margin:0">期間<select id="vfDays">${opt("1","24時間",VLF.days)}${opt("7","7日",VLF.days)}${opt("30","30日",VLF.days)}${opt("90","90日",VLF.days)}${opt("","すべて",VLF.days)}</select></label>
-        <label class="field" style="flex:1 1 110px;margin:0">ページ<select id="vfKind">${opt("","すべて",VLF.kind)}${opt("p","製品",VLF.kind)}${opt("c","会社",VLF.kind)}${opt("i","問題",VLF.kind)}${opt("e","記録",VLF.kind)}${opt("chem","薬液",VLF.kind)}${opt("visitors","来客予定",VLF.kind)}${opt("overtime","残業予定",VLF.kind)}${opt("maint","メンテナンス",VLF.kind)}${opt("home","ホーム",VLF.kind)}</select></label>
+        <label class="field" style="flex:1 1 110px;margin:0">ページ<select id="vfKind">${opt("","すべて",VLF.kind)}${opt("p","製品",VLF.kind)}${opt("c","会社",VLF.kind)}${opt("i","問題",VLF.kind)}${opt("e","記録",VLF.kind)}${opt("chem","薬液",VLF.kind)}${opt("visitors","来客予定",VLF.kind)}${opt("overtime","残業予定",VLF.kind)}${opt("maint","メンテナンス",VLF.kind)}${opt("meet","会議",VLF.kind)}${opt("home","ホーム",VLF.kind)}</select></label>
         <label class="field" style="flex:2 1 160px;margin:0">図番・品名<input id="vfQ" type="text" value="${esc(VLF.q)}" placeholder="例 T150173630"></label>
         <button type="button" class="btn small ghost" id="vfReload">読み込み直す</button></div>
       <p class="sub" style="margin:10px 0 0">記録 ${base.length} 件・${plist.length} 人${pending?` ・ この端末で未送信 ${pending} 件`:""}。スマホからは数分ごと（画面を閉じたとき）に送られます。</p></div>
@@ -1608,10 +1639,10 @@ function wireFind(){
 let SEC = "";
 const SECS = { today:["todayCard"], find:["custs","find","latest"], issues:["openIss"], recent:["recent"], ai:["quick"] };
 const MT = {
-  ja:{ back:"← メニュー", today:"今日確認すべきこと", todaySub:"LINE・メール", vis:"来客・予定", visSub:"今週・来週", ot:"残業・休日出勤", mnt:"設備・メンテナンス", find:"顧客・製品を探す", findSub:n=>`${n} 製品`,
+  ja:{ back:"← メニュー", today:"今日確認すべきこと", todaySub:"LINE・メール", vis:"来客・予定", visSub:"今週・来週", ot:"残業・休日出勤", mnt:"設備・メンテナンス", meet:"会議・議事録", find:"顧客・製品を探す", findSub:n=>`${n} 製品`,
     chem:"薬液の記録", chemSub:n=>n==null?"pH・滴定・在庫":`規格外 ${n}`, issues:"問題・不良", issuesSub:n=>`未完了 ${n}`, recent:"現場の記録", recentSub:n=>`今週 ${n} 件`,
     ai:"AIにお願い", aiSub:"写真・書類を送る／問題を登録", docs:"フローチャート・資料", docsSub:"工程フロー・槽配置", nToday:n=>`今日 ${n}`, empty:"表示するものはありません。" },
-  th:{ back:"← เมนู", today:"สิ่งที่ต้องตรวจสอบวันนี้", todaySub:"LINE・อีเมล", vis:"ผู้มาเยือน・กำหนดการ", visSub:"สัปดาห์นี้・สัปดาห์หน้า", ot:"ล่วงเวลา・วันหยุด", mnt:"อุปกรณ์・บำรุงรักษา", find:"ค้นหาลูกค้า・ผลิตภัณฑ์", findSub:n=>`${n} ผลิตภัณฑ์`,
+  th:{ back:"← เมนู", today:"สิ่งที่ต้องตรวจสอบวันนี้", todaySub:"LINE・อีเมล", vis:"ผู้มาเยือน・กำหนดการ", visSub:"สัปดาห์นี้・สัปดาห์หน้า", ot:"ล่วงเวลา・วันหยุด", mnt:"อุปกรณ์・บำรุงรักษา", meet:"การประชุม・บันทึก", find:"ค้นหาลูกค้า・ผลิตภัณฑ์", findSub:n=>`${n} ผลิตภัณฑ์`,
     chem:"บันทึกน้ำยาเคมี", chemSub:n=>n==null?"pH・ไทเทรต・สต็อก":`นอกสเปก ${n}`, issues:"ปัญหา・ของเสีย", issuesSub:n=>`ยังไม่เสร็จ ${n}`, recent:"บันทึกหน้างาน", recentSub:n=>`สัปดาห์นี้ ${n} รายการ`,
     ai:"ขอให้ AI ช่วย", aiSub:"ส่งรูป・เอกสาร／บันทึกปัญหา", docs:"ผังกระบวนการ・เอกสาร", docsSub:"ผังกระบวนการ・ผังบ่อ", nToday:n=>`วันนี้ ${n}`, empty:"ไม่มีข้อมูลที่จะแสดง" }
 };
@@ -1621,6 +1652,7 @@ const MICON = {
   vis:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>',
   ot:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
   mnt:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  meet:'<path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19"/><circle cx="10" cy="8" r="3.2"/><path d="M20 19v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 5a3.2 3.2 0 0 1 0 6"/>',
   find:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   chem:'<path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7.5 14h9"/>',
   issues:'<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',
@@ -1645,6 +1677,7 @@ function menuHTML(){
     ${B("#visitors", "vis", mt("visSub"), visN ? mt("nToday")(visN) : "")}
     ${B("#overtime", "ot", otMenuSub(), otMenuBadge())}
     ${B("#maint", "mnt", mntt("menuSub")(mntMenuN()), mntMenuN() || "")}
+    ${B("#meet", "meet", meett("menuSub")(meetMenuN()), meetMenuN() || "")}
     ${B("#s/find", "find", mt("findSub")(PRODUCTS.length), "")}
     ${B("#chem", "chem", mt("chemSub")(chemN), chemN ? chemN : "", chemN > 0)}
     ${B("#s/issues", "issues", mt("issuesSub")(oi), oi ? oi : "", oi > 0)}
@@ -2393,6 +2426,109 @@ function todayCardHTML(){
     ${items.length ? `<ol class="list today">${items.map(li).join("")}</ol>` : `<p class="empty">${esc(isToday ? td("empty") : td("pastEmpty"))}</p>`}
     <p class="sub" style="margin:8px 0 0">${esc(isToday ? td("hint") : td("pastNote")(lb.md))}</p></div>`;
 }
+
+/* ---------- 会議・議事録 (meet.enc.json, 2026-12-07)
+   Meeting summaries made from the materials / minutes on the server (\\server\Public-Documents\Mgt meeting <year>\...). Claude adds them with meet\meet_publish.ps1.
+   {built, meetings:[{id, date, time, kind, no, title, title_th, status:"materials"|"minutes", status_note(_th), folder,
+     summary:[{t,t_th,f}], actions:[{no,from,who,due,st:"check"|"open"|"done",t,t_th}], people:[{who,role,role_th,files:[],points:[{t,t_th,f}]}],
+     sealed:{..}}]}   f = ""|"ok"|"warn"|"ng".  sealed (price key) = {msummary:[..], actions:{no:{mt,mt_th}}, people:{who:[points]}} : everything with baht amounts. */
+let MEET = null;
+const MEETT = {
+  ja:{ title:"会議・議事録", sub:"会議の資料と議事録を、AIが読んでまとめたものです。資料は会議のフォルダに置いてください。",
+    none:"登録されている会議はありません。", built:"最終更新", loading:"読み込み中…", loadFail:"読み込めませんでした。",
+    st:{materials:"資料から作成", minutes:"議事録あり"}, open:"開く", back:"← 会議の一覧", list:"会議の一覧",
+    summary:"全体のまとめ", actions:"宿題・フォロー", people:"担当ごとの報告", files:"資料", folder:"資料の場所", copy:"コピー", copied:"コピーしました",
+    who:"担当", due:"期限", ast:{check:"確認待ち", open:"未完了", done:"完了"}, noDue:"未定",
+    money:"金額の入った内容", moneyLock:"🔒 金額の入った内容は、許可された人だけに表示されます。",
+    openAll:"まだ終わっていない宿題", nPeople:n=>`報告 ${n}名`, nAct:n=>`宿題 ${n}件`, menuSub:n=>n?`宿題 ${n}件`:"資料・議事録のまとめ" },
+  th:{ title:"การประชุม・บันทึกการประชุม", sub:"AI อ่านเอกสารและบันทึกการประชุมแล้วสรุปไว้ที่นี่ กรุณาวางเอกสารในโฟลเดอร์การประชุม",
+    none:"ยังไม่มีการประชุมที่ลงทะเบียน", built:"อัปเดตล่าสุด", loading:"กำลังโหลด…", loadFail:"โหลดไม่สำเร็จ",
+    st:{materials:"สรุปจากเอกสาร", minutes:"มีบันทึกการประชุม"}, open:"เปิด", back:"← รายการประชุม", list:"รายการประชุม",
+    summary:"สรุปภาพรวม", actions:"การบ้าน・ติดตาม", people:"รายงานของแต่ละคน", files:"เอกสาร", folder:"ที่เก็บเอกสาร", copy:"คัดลอก", copied:"คัดลอกแล้ว",
+    who:"ผู้รับผิดชอบ", due:"กำหนด", ast:{check:"รอยืนยัน", open:"ยังไม่เสร็จ", done:"เสร็จแล้ว"}, noDue:"ยังไม่กำหนด",
+    money:"เนื้อหาที่มีจำนวนเงิน", moneyLock:"🔒 เนื้อหาที่มีจำนวนเงิน แสดงเฉพาะผู้ที่ได้รับอนุญาต",
+    openAll:"การบ้านที่ยังไม่เสร็จ", nPeople:n=>`รายงาน ${n} คน`, nAct:n=>`การบ้าน ${n} เรื่อง`, menuSub:n=>n?`การบ้าน ${n} เรื่อง`:"สรุปเอกสาร・บันทึก" }
+};
+const meett = k => MEETT[LANG][k];
+const meetTx = (o, k) => LANG==="th" && o[k+"_th"] ? o[k+"_th"] : (o[k]||"");
+async function loadMeet(){
+  const e = await fetchEnc(CONF.meet, true);
+  const m = e ? await decryptJSON(e, PW) : {meetings:[]};
+  for(const x of (m.meetings||[])){
+    if(!x.sealed) continue;
+    if(EDIT && EDIT.pk){
+      try{
+        const s = await decryptJSON(x.sealed, EDIT.pk);
+        x.msummary = s.msummary || [];
+        for(const a of (x.actions||[])){ const v = s.actions && s.actions[a.no]; if(v) Object.assign(a, v); }
+        for(const p of (x.people||[])) p.mpoints = (s.people && s.people[p.who]) || [];
+        x._money = true; continue;
+      }catch(_){}
+    }
+    x._locked = true;
+  }
+  MEET = m;
+  return MEET;
+}
+function meetDate(d){ if(!d) return ""; const dt = new Date(d+"T00:00:00"); const wd = LANG==="ja" ? "日月火水木金土"[dt.getDay()] : ["อา.","จ.","อ.","พ.","พฤ.","ศ.","ส."][dt.getDay()]; return LANG==="ja" ? `${+d.slice(0,4)}/${+d.slice(5,7)}/${+d.slice(8,10)}（${wd}）` : `${+d.slice(8,10)}/${+d.slice(5,7)}/${+d.slice(0,4)} (${wd})`; }
+function meetDue(d){ if(!d) return meett("noDue"); return LANG==="ja" ? `${+d.slice(5,7)}/${+d.slice(8,10)}` : `${+d.slice(8,10)}/${+d.slice(5,7)}`; }
+const meetOpenActs = m => (m.actions||[]).filter(a=>a.st!=="done");
+function meetPts(list, cls){ return (list||[]).length ? `<ul class="meet-pts${cls?" "+cls:""}">${list.map(p=>`<li class="${esc(p.f||"")}">${esc(meetTx(p,"t"))}</li>`).join("")}</ul>` : ""; }
+function meetActs(list, withMeeting){
+  if(!list.length) return "";
+  return `<div class="meet-acts">${list.map(a=>{
+    const over = a.st!=="done" && a.due && a.due < today();
+    return `<div class="meet-act ${esc(a.st||"check")}"><div class="meet-act-h"><span class="meet-ast ${esc(a.st||"check")}">${esc(meett("ast")[a.st||"check"])}</span><b>${esc(a.who||"")}</b><span class="meet-due${over?" over":""}">${esc(meett("due"))} ${esc(meetDue(a.due))}</span></div>
+      <p>${esc(meetTx(a,"t"))}</p>${a.mt?`<p class="meet-mt">${esc(meetTx(a,"mt"))}</p>`:""}
+      <p class="sub">${withMeeting && a._m ? `<a href="#meet/${encodeURIComponent(a._m.id)}">${esc(meetDate(a._m.date))} ${esc(meetTx(a._m,"title"))}</a> ・ ` : ""}${esc(a.from||"")}</p></div>`;
+  }).join("")}</div>`;
+}
+function meetCard(m){
+  return `<a class="card meet-card" href="#meet/${encodeURIComponent(m.id)}"><h2><span class="meet-date">${esc(meetDate(m.date))}</span> ${esc(meetTx(m,"title"))}
+      <span class="meet-st ${esc(m.status||"")}">${esc(meett("st")[m.status]||m.status||"")}</span></h2>
+    <p class="sub" style="margin:0">${esc(m.time||"")} ・ ${esc(meett("nPeople")((m.people||[]).length))} ・ ${esc(meett("nAct")(meetOpenActs(m).length))}</p>
+    ${meetPts((m.summary||[]).slice(0,3))}</a>`;
+}
+function meetDetail(m){
+  const folder = m.folder ? `<p class="meet-folder"><b>${esc(meett("folder"))}</b> <code>${esc(m.folder)}</code> <button type="button" class="btn ghost small" id="meetCopy" data-v="${esc(m.folder)}">${esc(meett("copy"))}</button></p>` : "";
+  const people = (m.people||[]).map((p,i)=>`<details class="card meet-p"${i<0?" open":""}><summary><b>${esc(p.who)}</b> <span class="sub">${esc(meetTx(p,"role"))}</span></summary>
+      ${meetPts(p.points)}
+      ${(p.mpoints||[]).length ? `<p class="meet-mh">${esc(meett("money"))}</p>${meetPts(p.mpoints, "m")}` : ""}
+      ${(p.files||[]).length ? `<p class="sub meet-files"><b>${esc(meett("files"))}</b> ${p.files.map(f=>esc(f)).join(" ／ ")}</p>` : ""}</details>`).join("");
+  return `<p class="meet-back"><a href="#meet">${esc(meett("back"))}</a></p>
+    <div class="card" id="meetHead"><h2><span class="meet-date">${esc(meetDate(m.date))}</span> ${esc(meetTx(m,"title"))} <span class="meet-st ${esc(m.status||"")}">${esc(meett("st")[m.status]||m.status||"")}</span></h2>
+      <p class="sub" style="margin:0">${esc(m.time||"")}</p>
+      ${meetTx(m,"status_note") ? `<p class="note" style="margin:8px 0 0">${esc(meetTx(m,"status_note"))}</p>` : ""}${folder}</div>
+    <div class="card"><h2>${esc(meett("summary"))}</h2>${meetPts(m.summary)}
+      ${(m.msummary||[]).length ? `<p class="meet-mh">${esc(meett("money"))}</p>${meetPts(m.msummary, "m")}` : ""}
+      ${m._locked ? `<p class="sub meet-lock">${esc(meett("moneyLock"))}</p>` : ""}</div>
+    ${(m.actions||[]).length ? `<div class="card"><h2>${esc(meett("actions"))} <span class="sub">${(m.actions||[]).length}</span></h2>${meetActs(m.actions, false)}</div>` : ""}
+    <h3 class="meet-h">${esc(meett("people"))}</h3>${people}`;
+}
+function renderMeet(id){
+  if(!MEET){
+    main.innerHTML = `<div class="card"><p class="note">${esc(meett("loading"))}</p></div>`;
+    loadMeet().then(()=>{ if(location.hash.startsWith("#meet")) route(true); }).catch(()=>{ main.innerHTML = `<div class="card"><p class="note">${esc(meett("loadFail"))}</p></div>`; });
+    return;
+  }
+  const all = (MEET.meetings||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const one = id ? all.find(m=>m.id===id) : null;
+  if(one){
+    main.innerHTML = meetDetail(one);
+    const c = document.getElementById("meetCopy");
+    if(c) c.addEventListener("click", ()=>{ const done = ()=>{ c.textContent = meett("copied"); }; if(navigator.clipboard) navigator.clipboard.writeText(c.dataset.v).then(done).catch(()=>{}); });
+    return;
+  }
+  /* the newest meeting that has an action list carries the current homework */
+  const cur = all.find(m=>(m.actions||[]).length);
+  const acts = cur ? meetOpenActs(cur).map(a=>({...a, _m:cur})).sort((a,b)=>String(a.due||"9").localeCompare(String(b.due||"9"))) : [];
+  main.innerHTML = `<div class="card" id="meetHead"><h2>${esc(meett("title"))} <span class="sub">${MEET.built?esc(meett("built"))+" "+esc(MEET.built.slice(5,16).replace("-","/")):""}</span></h2>
+      <p class="sub" style="margin:0">${esc(meett("sub"))}</p></div>
+    ${acts.length ? `<div class="card"><h2>${esc(meett("openAll"))} <span class="sub">${acts.length}</span></h2>${meetActs(acts, true)}</div>` : ""}
+    <h3 class="meet-h">${esc(meett("list"))}</h3>
+    ${all.length ? all.map(meetCard).join("") : `<div class="card"><p class="empty">${esc(meett("none"))}</p></div>`}`;
+}
+function meetMenuN(){ if(!MEET) return 0; const all = (MEET.meetings||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))); const cur = all.find(m=>(m.actions||[]).length); return cur ? meetOpenActs(cur).length : 0; }
 
 /* ---------- メンテナンス (maint.enc.json, 2026-12-02)
    Equipment / maintenance work (boiler moves, repairs, ...). Claude adds items with maint\maint_publish.ps1 when the user asks.
@@ -3366,6 +3502,7 @@ function route(keepScroll){
   else if(h==="visitors"){ renderVisitors(); logView("visitors", ""); }
   else if(h==="overtime"){ renderOvertime(); logView("overtime", ""); }
   else if(h==="maint"){ renderMaint(); logView("maint", ""); }
+  else if(h==="meet" || h.startsWith("meet/")){ renderMeet(h.slice(5)); logView("meet", h.slice(5)); }
   else if(h.startsWith("c/") && byC[h.slice(2)]){ renderCustomer(byC[h.slice(2)]); logView("c", h.slice(2)); }
   else if(h.startsWith("ic/")){ renderIssueCust(h.slice(3)); logView("home", "issues"); }
   else if(h.startsWith("fc/")){ renderFlowCust(h.slice(3)); logView("home", "docs"); }
