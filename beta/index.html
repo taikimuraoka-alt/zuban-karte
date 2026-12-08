@@ -264,6 +264,30 @@ button.pcard{font:inherit;color:inherit;text-align:left;padding:0;cursor:pointer
 .backmenu:hover{border-color:var(--accent)}
 #docsCard{border-left:5px solid #fac775} [data-theme="light"] #docsCard{border-left-color:#854f0b}
 
+/* rooms: one page per person (rooms.enc.json, room\rooms_publish.ps1), 2026-12-08 */
+.m-rooms{--sec:#7cc4b8} [data-theme="light"] .m-rooms{--sec:#1f7a6d}
+#rmHead{border-left:5px solid #7cc4b8} [data-theme="light"] #rmHead{border-left-color:#1f7a6d}
+#rmHead h2,.rm-card h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+#rmHead h2 .sub,.rm-card h2 .sub{font-weight:400;font-size:12.5px}
+.rm-av{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#1f7a6d;color:#fff;font-size:16px;font-weight:700;flex:none}
+.rm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 12px}
+a.rm-card{display:block;color:inherit;text-decoration:none}
+.rm-cnt{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 0}
+.rm-cnt span{font-size:12px;padding:1px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.rm-today{margin:8px 0 0;font-size:13px;line-height:1.5} .rm-today b{color:var(--accent);margin-right:4px}
+.rm-cnote{margin:8px 0 0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rmNote h2{display:flex;align-items:center;gap:8px}
+.rm-note{margin:0;white-space:pre-wrap;font-size:14.5px;line-height:1.6}
+.rm-mail{padding:9px 0;border-top:1px solid var(--line)} .rm-mail:first-of-type{border-top:0}
+.rm-mh{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.rm-dt{font-weight:600;color:var(--accent)}
+.rm-dir{font-size:11px;padding:0 7px;border-radius:999px;border:1px solid var(--line2)}
+.rm-mail.out .rm-dir{background:var(--accent);border-color:var(--accent);color:#fff}
+.rm-role{font-size:11px} .rm-from{font-weight:600;color:inherit}
+.rm-subj{margin:3px 0 0;font-size:12.5px;color:var(--muted);word-break:break-word}
+.rm-s{margin:3px 0 0;font-size:14px;line-height:1.5}
+.rm-m{margin:3px 0 0;font-size:13px;color:var(--muted)} .rm-lock{margin:3px 0 0;font-size:12px}
+.rm-recs{margin:0;padding-left:18px} .rm-recs li{margin:0 0 5px;font-size:14px}
 /* meet: meeting summaries (meet.enc.json, meet\meet_publish.ps1), 2026-12-07 */
 .m-meet{--sec:#c9a3e6} [data-theme="light"] .m-meet{--sec:#6b3fa0}
 #meetHead{border-left:5px solid #c9a3e6} [data-theme="light"] #meetHead{border-left-color:#6b3fa0}
@@ -562,7 +586,7 @@ a.chip{text-decoration:none}
 </div>
 
 <script>
-const CONF = { data:"data.enc.json", flow:"flow.enc.json", field:"field.enc.json", photos:"photos/", editkey:"editkey.enc.json", chem:"chem.enc.json", today:"today.enc.json", visitors:"visitors.enc.json", overtime:"overtime.enc.json", maint:"maint.enc.json", meet:"meet.enc.json", money:"money.enc.json", repoDir:"beta/", build:"2026-12-08" };
+const CONF = { data:"data.enc.json", flow:"flow.enc.json", field:"field.enc.json", photos:"photos/", editkey:"editkey.enc.json", chem:"chem.enc.json", today:"today.enc.json", visitors:"visitors.enc.json", overtime:"overtime.enc.json", maint:"maint.enc.json", meet:"meet.enc.json", rooms:"rooms.enc.json", money:"money.enc.json", repoDir:"beta/", build:"2026-12-08" };
 /* 2026-12-03: PW = the data key (long random, only reachable after a personal login: editkey.dk = enc({key}, GitHub token)).
    GATE = the shared viewing password; it only checks editkey.gate and salts the personal keys (mailId / pinPass). */
 let GATE = null;
@@ -861,7 +885,8 @@ async function loadAll(key){
   loadVisitors().then(()=>{ if(!location.hash || location.hash.startsWith("#visitors")) route(true); }).catch(()=>{});
   loadOvertime().then(()=>{ if(!location.hash || location.hash.startsWith("#overtime")) route(true); }).catch(()=>{});
   loadMaint().then(()=>{ if(!location.hash || location.hash.startsWith("#maint")) route(true); }).catch(()=>{});
-  loadMeet().then(()=>{ if(!location.hash || location.hash.startsWith("#meet")) route(true); }).catch(()=>{});
+  loadMeet().then(()=>{ if(!location.hash || location.hash.startsWith("#meet") || location.hash.startsWith("#rooms")) route(true); }).catch(()=>{});
+  loadRooms().then(()=>{ if(location.hash.startsWith("#rooms")) route(true); }).catch(()=>{});
 }
 
 /* ---------- edit mode ---------- */
@@ -1284,6 +1309,7 @@ function vlLabel(e){
   if(e.k==="overtime") return {href:"#overtime", text:"残業予定", sub:""};
   if(e.k==="maint") return {href:"#maint", text:"設備・メンテナンス", sub:""};
   if(e.k==="meet") return {href:`#meet${e.id?"/"+e.id:""}`, text:`会議・議事録${e.id?`（${e.id}）`:""}`, sub:""};
+  if(e.k==="rooms") return {href:`#rooms${e.id?"/"+e.id:""}`, text:`みんなの部屋${e.id?`（${e.id}）`:""}`, sub:""};
   if(e.k==="home") return {href:"#", text:"ホーム", sub:""};
   if(e.k==="staff") return {href:"#staff", text:"担当者の管理", sub:""};
   return {href:"#", text:`${e.k} ${e.id}`, sub:""};
@@ -1639,10 +1665,10 @@ function wireFind(){
 let SEC = "";
 const SECS = { today:["todayCard"], find:["custs","find","latest"], issues:["openIss"], recent:["recent"], ai:["quick"] };
 const MT = {
-  ja:{ back:"← メニュー", today:"今日確認すべきこと", todaySub:"LINE・メール", vis:"来客・予定", visSub:"今週・来週", ot:"残業・休日出勤", mnt:"設備・メンテナンス", meet:"会議・議事録", find:"顧客・製品を探す", findSub:n=>`${n} 製品`,
+  ja:{ back:"← メニュー", today:"今日確認すべきこと", todaySub:"LINE・メール", vis:"来客・予定", visSub:"今週・来週", ot:"残業・休日出勤", mnt:"設備・メンテナンス", meet:"会議・議事録", rooms:"みんなの部屋", find:"顧客・製品を探す", findSub:n=>`${n} 製品`,
     chem:"薬液の記録", chemSub:n=>n==null?"pH・滴定・在庫":`規格外 ${n}`, issues:"問題・不良", issuesSub:n=>`未完了 ${n}`, recent:"現場の記録", recentSub:n=>`今週 ${n} 件`,
     ai:"AIにお願い", aiSub:"写真・書類を送る／問題を登録", docs:"フローチャート・資料", docsSub:"工程フロー・槽配置", nToday:n=>`今日 ${n}`, empty:"表示するものはありません。" },
-  th:{ back:"← เมนู", today:"สิ่งที่ต้องตรวจสอบวันนี้", todaySub:"LINE・อีเมล", vis:"ผู้มาเยือน・กำหนดการ", visSub:"สัปดาห์นี้・สัปดาห์หน้า", ot:"ล่วงเวลา・วันหยุด", mnt:"อุปกรณ์・บำรุงรักษา", meet:"การประชุม・บันทึก", find:"ค้นหาลูกค้า・ผลิตภัณฑ์", findSub:n=>`${n} ผลิตภัณฑ์`,
+  th:{ back:"← เมนู", today:"สิ่งที่ต้องตรวจสอบวันนี้", todaySub:"LINE・อีเมล", vis:"ผู้มาเยือน・กำหนดการ", visSub:"สัปดาห์นี้・สัปดาห์หน้า", ot:"ล่วงเวลา・วันหยุด", mnt:"อุปกรณ์・บำรุงรักษา", meet:"การประชุม・บันทึก", rooms:"ห้องของแต่ละคน", find:"ค้นหาลูกค้า・ผลิตภัณฑ์", findSub:n=>`${n} ผลิตภัณฑ์`,
     chem:"บันทึกน้ำยาเคมี", chemSub:n=>n==null?"pH・ไทเทรต・สต็อก":`นอกสเปก ${n}`, issues:"ปัญหา・ของเสีย", issuesSub:n=>`ยังไม่เสร็จ ${n}`, recent:"บันทึกหน้างาน", recentSub:n=>`สัปดาห์นี้ ${n} รายการ`,
     ai:"ขอให้ AI ช่วย", aiSub:"ส่งรูป・เอกสาร／บันทึกปัญหา", docs:"ผังกระบวนการ・เอกสาร", docsSub:"ผังกระบวนการ・ผังบ่อ", nToday:n=>`วันนี้ ${n}`, empty:"ไม่มีข้อมูลที่จะแสดง" }
 };
@@ -1653,6 +1679,7 @@ const MICON = {
   ot:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
   mnt:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
   meet:'<path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19"/><circle cx="10" cy="8" r="3.2"/><path d="M20 19v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 5a3.2 3.2 0 0 1 0 6"/>',
+  rooms:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><circle cx="12" cy="13" r="2.2"/><path d="M8.5 20v-1a3.5 3.5 0 0 1 7 0v1"/>',
   find:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   chem:'<path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7.5 14h9"/>',
   issues:'<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',
@@ -1678,6 +1705,7 @@ function menuHTML(){
     ${B("#overtime", "ot", otMenuSub(), otMenuBadge())}
     ${B("#maint", "mnt", mntt("menuSub")(mntMenuN()), mntMenuN() || "")}
     ${B("#meet", "meet", meett("menuSub")(meetMenuN()), meetMenuN() || "")}
+    ${B("#rooms", "rooms", rmt("menuSub"), "")}
     ${B("#s/find", "find", mt("findSub")(PRODUCTS.length), "")}
     ${B("#chem", "chem", mt("chemSub")(chemN), chemN ? chemN : "", chemN > 0)}
     ${B("#s/issues", "issues", mt("issuesSub")(oi), oi ? oi : "", oi > 0)}
@@ -2425,6 +2453,150 @@ function todayCardHTML(){
     ${tabs}
     ${items.length ? `<ol class="list today">${items.map(li).join("")}</ol>` : `<p class="empty">${esc(isToday ? td("empty") : td("pastEmpty"))}</p>`}
     <p class="sub" style="margin:8px 0 0">${esc(isToday ? td("hint") : td("pastNote")(lb.md))}</p></div>`;
+}
+
+/* ---------- 部屋 (rooms.enc.json, 2026-12-08)
+   One page per person (Nakorn / Kaew / Ishihara / Nuts / Taiki) so everyone can see roughly what each one is on.
+   rooms.enc.json (room\rooms_publish.ps1): {built, days, people:[{id,name,name_th,en,alias:[],login:[]}],
+     mails:[{id,d,dir:"in"|"out",from_name,subj,who:[ids],role:{id:"from"|"to"|"cc"},att,s,s_th,hasM}], sealed:{id:{m,m_th,subj}} (price key)}
+   Mails come from Taiki's Outlook (mails where the person is sender / To / CC), summary only - bodies are never published.
+   Joined here: schedule = VIS items whose English text names the person; homework = open actions of the newest meeting (MEET) for the person / 全員 / MGR;
+   own records = FIELD entries written by the person; note = FIELD.rooms[id] {text, at, by} (the person or an admin can edit). */
+let ROOMS = null;
+const RMT = {
+  ja:{ title:"みんなの部屋", sub:"一人ずつの予定・宿題・メール・記録をまとめています。ほかの人が何をしているか、ここで大まかに分かります。",
+    menuSub:"予定・宿題・メール", loading:"読み込み中…", loadFail:"読み込めませんでした。", back:"← みんなの部屋", built:"メール更新",
+    note:"ひとこと・メモ", noteEmpty:"まだ何も書かれていません。", noteEdit:"書く・直す", noteSave:"保存", noteCancel:"やめる", noteSaving:"保存中…", noteBy:(b,a)=>`${b} ・ ${a}`,
+    notePh:"例）今週やること／不在の予定／みんなに知っておいてほしいこと",
+    sched:"予定（今週・来週）", schedNone:"今週・来週の予定はありません。", schedSrc:"来客・予定（Visitors schedule）から名前で拾っています。",
+    hw:"宿題（会議）", hwNone:"終わっていない宿題はありません。", hwAll:"全員",
+    mail:"メール", mailNone:"最近のメールはありません。", mailSrc:d=>`大輝さんの Outlook に届いた・送ったメールのうち、この人が差出人・宛先・CC のもの（直近 ${d} 日・要約だけ）。`,
+    dirIn:"受信", dirOut:"送信", role:{from:"差出人", to:"宛先", cc:"CC", bcc:"BCC"}, att:n=>`添付 ${n}`, moneyLock:"🔒 金額の入った内容は、許可された人だけに表示されます。", more:n=>`さらに ${n} 件`,
+    rec:"この人が書いた記録", recNone:"最近の記録はありません。",
+    cSched:n=>`予定 ${n}`, cHw:n=>`宿題 ${n}`, cMail:n=>`メール ${n}（7日）`, todayTag:"今日" },
+  th:{ title:"ห้องของแต่ละคน", sub:"รวมกำหนดการ・การบ้าน・อีเมล・บันทึกของแต่ละคน เพื่อให้ทุกคนรู้คร่าว ๆ ว่าแต่ละคนกำลังทำอะไรอยู่",
+    menuSub:"กำหนดการ・การบ้าน・อีเมล", loading:"กำลังโหลด…", loadFail:"โหลดไม่สำเร็จ", back:"← ห้องของแต่ละคน", built:"อัปเดตอีเมล",
+    note:"ข้อความ・บันทึก", noteEmpty:"ยังไม่มีข้อความ", noteEdit:"เขียน・แก้ไข", noteSave:"บันทึก", noteCancel:"ยกเลิก", noteSaving:"กำลังบันทึก…", noteBy:(b,a)=>`${b} ・ ${a}`,
+    notePh:"เช่น งานสัปดาห์นี้／วันที่ไม่อยู่／เรื่องที่อยากให้ทุกคนรู้",
+    sched:"กำหนดการ (สัปดาห์นี้・สัปดาห์หน้า)", schedNone:"ไม่มีกำหนดการในสัปดาห์นี้และสัปดาห์หน้า", schedSrc:"ดึงจาก Visitors schedule ตามชื่อ",
+    hw:"การบ้าน (การประชุม)", hwNone:"ไม่มีการบ้านที่ยังไม่เสร็จ", hwAll:"ทุกคน",
+    mail:"อีเมล", mailNone:"ไม่มีอีเมลล่าสุด", mailSrc:d=>`อีเมลใน Outlook ของคุณไทกิที่คนนี้เป็นผู้ส่ง・ผู้รับ・CC (${d} วันล่าสุด・เฉพาะสรุป)`,
+    dirIn:"รับ", dirOut:"ส่ง", role:{from:"ผู้ส่ง", to:"ผู้รับ", cc:"CC", bcc:"BCC"}, att:n=>`ไฟล์แนบ ${n}`, moneyLock:"🔒 เนื้อหาที่มีจำนวนเงิน แสดงเฉพาะผู้ที่ได้รับอนุญาต", more:n=>`อีก ${n} รายการ`,
+    rec:"บันทึกที่คนนี้เขียน", recNone:"ไม่มีบันทึกล่าสุด",
+    cSched:n=>`กำหนดการ ${n}`, cHw:n=>`การบ้าน ${n}`, cMail:n=>`อีเมล ${n} (7 วัน)`, todayTag:"วันนี้" }
+};
+const rmt = k => RMT[LANG][k];
+async function loadRooms(){
+  const e = await fetchEnc(CONF.rooms, true);
+  const r = e ? await decryptJSON(e, PW) : {people:[], mails:[]};
+  if(r.sealed && EDIT && EDIT.pk){
+    try{ const s = await decryptJSON(r.sealed, EDIT.pk); for(const m of (r.mails||[])){ const v = s[m.id]; if(v){ Object.assign(m, v.subj ? v : {...v, subj:m.subj}); m._open = true; } } }catch(_){}
+  }
+  ROOMS = r; return ROOMS;
+}
+const rmName = p => LANG==="th" ? (p.name_th||p.en||p.name) : p.name;
+const rmEsc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function rmRe(p){
+  const ascii = (p.alias||[]).filter(a=>/^[\x00-\x7f]+$/.test(a)), other = (p.alias||[]).filter(a=>!/^[\x00-\x7f]+$/.test(a));
+  const parts = []; if(ascii.length) parts.push(`\\b(?:${ascii.map(rmEsc).join("|")})\\b`); if(other.length) parts.push(other.map(rmEsc).join("|"));
+  return new RegExp(parts.join("|"), "i");
+}
+const rmAll = s => /全員|ทุกคน|\bMGR\b|\ball\b/i.test(s||"");
+function rmSched(p){
+  if(!VIS) return [];
+  const re = rmRe(p), td = today(), end = vAddDays(vMon(), 13), out = [];
+  const seen = new Set();
+  for(const w of (VIS.weeks||[])) for(const d of (w.days||[])){
+    if(d.d < td || d.d > end || seen.has(d.d)) continue;
+    const its = (d.items||[]).filter(it => re.test(it.x||"") || /\ball MGR\b/i.test(it.x||""));
+    if(its.length){ seen.add(d.d); out.push({d:d.d, items:its}); }
+  }
+  return out.sort((a,b)=>a.d.localeCompare(b.d));
+}
+function rmHw(p){
+  if(!MEET) return [];
+  const all = (MEET.meetings||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const cur = all.find(m=>(m.actions||[]).length); if(!cur) return [];
+  const re = rmRe(p);
+  return meetOpenActs(cur).filter(a => re.test(a.who||"") || rmAll(a.who)).map(a=>({...a, _m:cur, _all:!re.test(a.who||"")}))
+    .sort((a,b)=>String(a.due||"9").localeCompare(String(b.due||"9")));
+}
+const rmMails = p => (ROOMS && ROOMS.mails || []).filter(m => (m.who||[]).includes(p.id));
+function rmRecs(p){
+  if(!FIELD) return [];
+  const names = [...(p.alias||[]), ...(p.login||[])].map(s=>String(s).toLowerCase());
+  return FIELD.entries.filter(e => !e.deleted && e.author && names.includes(String(e.author).toLowerCase()))
+    .sort((a,b)=>String(b.createdAt||b.date||"").localeCompare(String(a.createdAt||a.date||""))).slice(0, 8);
+}
+const rmNote = p => (FIELD && FIELD.rooms && FIELD.rooms[p.id]) || null;
+function rmCanEdit(p){
+  if(!EDIT) return false;
+  if(EDIT.role==="admin") return true;
+  const em = String(EDIT.email||"").toLowerCase().split("@")[0], nm = String(EDIT.name||"").toLowerCase();
+  return (p.login||[]).some(l => em===String(l).toLowerCase()) || (p.alias||[]).some(a => nm===String(a).toLowerCase());
+}
+const rmAt = s => { if(!s) return ""; const d = new Date(s); if(isNaN(d)) return String(s); const p = n=>String(n).padStart(2,"0"); return `${rmMD(`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`)} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const rmMD = s => LANG==="ja" ? `${+s.slice(5,7)}/${+s.slice(8,10)}` : `${+s.slice(8,10)}/${+s.slice(5,7)}`;
+function rmMailRow(m, p){
+  const r = m.role && m.role[p.id];
+  return `<div class="rm-mail ${m.dir==="out"?"out":"in"}"><div class="rm-mh"><span class="rm-dt">${esc(rmMD(m.d))} ${esc(String(m.d).slice(11,16))}</span>
+      <span class="rm-from">${esc(m.from_name||"")}</span>${r && r!=="from"?`<span class="rm-dir">${esc(rmt("role")[r]||r)}</span>`:""}${m.att?`<span class="rm-att">📎${esc(rmt("att")(m.att))}</span>`:""}</div>
+    ${m.subj?`<p class="rm-subj">${esc(m.subj)}</p>`:""}
+    <p class="rm-s">${esc(LANG==="th" && m.s_th ? m.s_th : (m.s||""))}</p>
+    ${m.m ? `<p class="rm-m">${esc(LANG==="th" && m.m_th ? m.m_th : m.m)}</p>` : (m.hasM && !m._open ? `<p class="sub rm-lock">${esc(rmt("moneyLock"))}</p>` : "")}</div>`;
+}
+function rmCard(p){
+  const s = rmSched(p), hw = rmHw(p), wk = new Date(Date.now()-7*864e5).toISOString().slice(0,10);
+  const nm = rmMails(p).filter(m=>m.d >= wk).length, note = rmNote(p), td = today();
+  const tdS = s.find(x=>x.d===td);
+  return `<a class="card rm-card" href="#rooms/${encodeURIComponent(p.id)}"><h2><span class="rm-av">${esc(rmName(p).slice(0,1))}</span>${esc(rmName(p))}<span class="sub">${esc(p.en||"")}</span></h2>
+    <p class="rm-cnt"><span>${esc(rmt("cSched")(s.reduce((n,x)=>n+x.items.length,0)))}</span><span>${esc(rmt("cHw")(hw.length))}</span><span>${esc(rmt("cMail")(nm))}</span></p>
+    ${tdS ? `<p class="rm-today"><b>${esc(rmt("todayTag"))}</b> ${tdS.items.map(it=>esc((it.t?it.t+" ":"")+(LANG==="ja"&&it.x_ja?it.x_ja:it.x))).join(" ／ ")}</p>` : ""}
+    ${note && note.text ? `<p class="rm-cnote">${esc(note.text.split("\n")[0])}</p>` : ""}</a>`;
+}
+function rmDetail(p){
+  const note = rmNote(p), s = rmSched(p), hw = rmHw(p), mails = rmMails(p), recs = rmRecs(p), td = today(), MAXM = 25;
+  const edit = rmCanEdit(p);
+  return `<p class="meet-back"><a href="#rooms">${esc(rmt("back"))}</a></p>
+    <div class="card" id="rmHead"><h2><span class="rm-av">${esc(rmName(p).slice(0,1))}</span>${esc(rmName(p))}<span class="sub">${esc(p.en||"")}</span></h2></div>
+    <div class="card" id="rmNote"><h2>${esc(rmt("note"))}${edit?` <button type="button" class="btn ghost small" id="rmNoteEdit" style="margin-left:auto">${esc(rmt("noteEdit"))}</button>`:""}</h2>
+      <div id="rmNoteBody">${note && note.text ? `<p class="rm-note">${esc(note.text)}</p><p class="sub" style="margin:6px 0 0">${esc(rmt("noteBy")(note.by||"", rmAt(note.at)))}</p>` : `<p class="empty">${esc(rmt("noteEmpty"))}</p>`}</div></div>
+    <div class="card"><h2>${esc(rmt("sched"))}</h2>
+      ${s.length ? `<div class="vis-days">${s.map(d=>vDayRow(d, td)).join("")}</div>` : `<p class="empty">${esc(rmt("schedNone"))}</p>`}
+      <p class="sub" style="margin:8px 0 0">${esc(rmt("schedSrc"))} <a href="#visitors">→</a></p></div>
+    <div class="card"><h2>${esc(rmt("hw"))} <span class="sub">${hw.length}</span></h2>
+      ${hw.length ? meetActs(hw, true) : `<p class="empty">${esc(rmt("hwNone"))}</p>`}</div>
+    <div class="card"><h2>${esc(rmt("mail"))} <span class="sub">${mails.length}</span></h2>
+      <p class="sub" style="margin:0 0 6px">${esc(rmt("mailSrc")(ROOMS.days||30))}${ROOMS.built?` ・ ${esc(rmt("built"))} ${esc(rmMD(ROOMS.built))} ${esc(ROOMS.built.slice(11,16))}`:""}</p>
+      ${mails.length ? mails.slice(0, MAXM).map(m=>rmMailRow(m, p)).join("") + (mails.length>MAXM?`<details><summary class="sub">${esc(rmt("more")(mails.length-MAXM))}</summary>${mails.slice(MAXM).map(m=>rmMailRow(m, p)).join("")}</details>`:"") : `<p class="empty">${esc(rmt("mailNone"))}</p>`}</div>
+    <div class="card"><h2>${esc(rmt("rec"))}</h2>
+      ${recs.length ? `<ul class="rm-recs">${recs.map(e=>`<li><a href="#e/${encodeURIComponent(e.id)}">${esc(rmMD(String(e.date||e.createdAt||"")))} ${esc((LANG==="th"&&e.title_th)||e.title||String(e.text||"").split("\n")[0].slice(0,60))}</a></li>`).join("")}</ul>` : `<p class="empty">${esc(rmt("recNone"))}</p>`}</div>`;
+}
+function rmBindNote(p){
+  const b = document.getElementById("rmNoteEdit"); if(!b) return;
+  b.addEventListener("click", ()=>{
+    const cur = (rmNote(p)||{}).text || "";
+    document.getElementById("rmNoteBody").innerHTML = `<textarea id="rmNoteTx" rows="5" style="width:100%" placeholder="${esc(rmt("notePh"))}">${esc(cur)}</textarea>
+      <p style="margin:8px 0 0;display:flex;gap:8px"><button type="button" class="btn" id="rmNoteSave">${esc(rmt("noteSave"))}</button><button type="button" class="btn ghost" id="rmNoteCancel">${esc(rmt("noteCancel"))}</button></p>`;
+    b.hidden = true;
+    document.getElementById("rmNoteCancel").addEventListener("click", ()=>route(true));
+    document.getElementById("rmNoteSave").addEventListener("click", async ev=>{
+      const t = document.getElementById("rmNoteTx").value.trim(); ev.target.disabled = true; ev.target.textContent = rmt("noteSaving");
+      try{ await updateField(d => { d.rooms = d.rooms || {}; d.rooms[p.id] = {text:t, by:EDIT.name, at:new Date().toISOString()}; }, `room note: ${p.id} by ${EDIT.name}`); route(true); }
+      catch(e){ ev.target.disabled = false; ev.target.textContent = rmt("noteSave"); alert(String(e.message||e)); }
+    });
+  });
+}
+function renderRooms(id){
+  if(!ROOMS){
+    main.innerHTML = `<div class="card"><p class="note">${esc(rmt("loading"))}</p></div>`;
+    loadRooms().then(()=>{ if(location.hash.startsWith("#rooms")) route(true); }).catch(()=>{ main.innerHTML = `<div class="card"><p class="note">${esc(rmt("loadFail"))}</p></div>`; });
+    return;
+  }
+  const one = id ? (ROOMS.people||[]).find(p=>p.id===id) : null;
+  if(one){ main.innerHTML = rmDetail(one); rmBindNote(one); return; }
+  main.innerHTML = `<div class="card" id="rmHead"><h2>${esc(rmt("title"))}</h2><p class="sub" style="margin:0">${esc(rmt("sub"))}</p></div>
+    <div class="rm-grid">${(ROOMS.people||[]).map(rmCard).join("")}</div>`;
 }
 
 /* ---------- 会議・議事録 (meet.enc.json, 2026-12-07)
@@ -3503,6 +3675,7 @@ function route(keepScroll){
   else if(h==="overtime"){ renderOvertime(); logView("overtime", ""); }
   else if(h==="maint"){ renderMaint(); logView("maint", ""); }
   else if(h==="meet" || h.startsWith("meet/")){ renderMeet(h.slice(5)); logView("meet", h.slice(5)); }
+  else if(h==="rooms" || h.startsWith("rooms/")){ renderRooms(h.slice(6)); logView("rooms", h.slice(6)); }
   else if(h.startsWith("c/") && byC[h.slice(2)]){ renderCustomer(byC[h.slice(2)]); logView("c", h.slice(2)); }
   else if(h.startsWith("ic/")){ renderIssueCust(h.slice(3)); logView("home", "issues"); }
   else if(h.startsWith("fc/")){ renderFlowCust(h.slice(3)); logView("home", "docs"); }
