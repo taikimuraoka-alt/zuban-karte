@@ -2459,7 +2459,7 @@ function todayCardHTML(){
    One page per person (Nakorn / Kaew / Ishihara / Nuts / Taiki) so everyone can see roughly what each one is on.
    rooms.enc.json (room\rooms_publish.ps1): {built, days, people:[{id,name,name_th,en,alias:[],login:[]}],
      mails:[{id,d,dir:"in"|"out",from_name,subj,who:[ids],role:{id:"from"|"to"|"cc"},att,s,s_th,hasM}], sealed:{id:{m,m_th,subj}} (price key)}
-   Mails come from Taiki's Outlook (mails where the person is sender / To / CC), summary only - bodies are never published.
+   Mails = the person's OWN mailbox (user 2026-12-08). Only Taiki's Outlook is connected (people[].mail); other rooms show "not connected". Summary only, bodies never published.
    Joined here: schedule = VIS items whose English text names the person; homework = open actions of the newest meeting (MEET) for the person / 全員 / MGR;
    own records = FIELD entries written by the person; note = FIELD.rooms[id] {text, at, by} (the person or an admin can edit). */
 let ROOMS = null;
@@ -2470,7 +2470,7 @@ const RMT = {
     notePh:"例）今週やること／不在の予定／みんなに知っておいてほしいこと",
     sched:"予定（今週・来週）", schedNone:"今週・来週の予定はありません。", schedSrc:"来客・予定（Visitors schedule）から名前で拾っています。",
     hw:"宿題（会議）", hwNone:"終わっていない宿題はありません。", hwAll:"全員",
-    mail:"メール", mailNone:"最近のメールはありません。", mailSrc:d=>`大輝さんの Outlook に届いた・送ったメールのうち、この人が差出人・宛先・CC のもの（直近 ${d} 日・要約だけ）。`,
+    mail:"メール", mailNone:"最近のメールはありません。", mailSrc:d=>`本人の Outlook（受信・送信）のメールです（直近 ${d} 日・要約だけ。本文は載せません）。`, mailOff:"メールはまだつながっていません。本人の PC の Outlook から取り込む仕組みを入れると、ここに出ます。", cMailOff:"メール 未接続",
     dirIn:"受信", dirOut:"送信", role:{from:"差出人", to:"宛先", cc:"CC", bcc:"BCC"}, att:n=>`添付 ${n}`, moneyLock:"🔒 金額の入った内容は、許可された人だけに表示されます。", more:n=>`さらに ${n} 件`,
     rec:"この人が書いた記録", recNone:"最近の記録はありません。",
     cSched:n=>`予定 ${n}`, cHw:n=>`宿題 ${n}`, cMail:n=>`メール ${n}（7日）`, todayTag:"今日" },
@@ -2480,7 +2480,7 @@ const RMT = {
     notePh:"เช่น งานสัปดาห์นี้／วันที่ไม่อยู่／เรื่องที่อยากให้ทุกคนรู้",
     sched:"กำหนดการ (สัปดาห์นี้・สัปดาห์หน้า)", schedNone:"ไม่มีกำหนดการในสัปดาห์นี้และสัปดาห์หน้า", schedSrc:"ดึงจาก Visitors schedule ตามชื่อ",
     hw:"การบ้าน (การประชุม)", hwNone:"ไม่มีการบ้านที่ยังไม่เสร็จ", hwAll:"ทุกคน",
-    mail:"อีเมล", mailNone:"ไม่มีอีเมลล่าสุด", mailSrc:d=>`อีเมลใน Outlook ของคุณไทกิที่คนนี้เป็นผู้ส่ง・ผู้รับ・CC (${d} วันล่าสุด・เฉพาะสรุป)`,
+    mail:"อีเมล", mailNone:"ไม่มีอีเมลล่าสุด", mailSrc:d=>`อีเมลใน Outlook ของเจ้าของห้อง (รับ・ส่ง ${d} วันล่าสุด・เฉพาะสรุป ไม่แสดงเนื้อหา)`, mailOff:"ยังไม่ได้เชื่อมต่ออีเมล เมื่อติดตั้งระบบดึงข้อมูลจาก Outlook ในคอมพิวเตอร์ของเจ้าของห้องแล้ว อีเมลจะแสดงที่นี่", cMailOff:"อีเมล ยังไม่เชื่อมต่อ",
     dirIn:"รับ", dirOut:"ส่ง", role:{from:"ผู้ส่ง", to:"ผู้รับ", cc:"CC", bcc:"BCC"}, att:n=>`ไฟล์แนบ ${n}`, moneyLock:"🔒 เนื้อหาที่มีจำนวนเงิน แสดงเฉพาะผู้ที่ได้รับอนุญาต", more:n=>`อีก ${n} รายการ`,
     rec:"บันทึกที่คนนี้เขียน", recNone:"ไม่มีบันทึกล่าสุด",
     cSched:n=>`กำหนดการ ${n}`, cHw:n=>`การบ้าน ${n}`, cMail:n=>`อีเมล ${n} (7 วัน)`, todayTag:"วันนี้" }
@@ -2550,7 +2550,7 @@ function rmCard(p){
   const nm = rmMails(p).filter(m=>m.d >= wk).length, note = rmNote(p), td = today();
   const tdS = s.find(x=>x.d===td);
   return `<a class="card rm-card" href="#rooms/${encodeURIComponent(p.id)}"><h2><span class="rm-av">${esc(rmName(p).slice(0,1))}</span>${esc(rmName(p))}<span class="sub">${esc(p.en||"")}</span></h2>
-    <p class="rm-cnt"><span>${esc(rmt("cSched")(s.reduce((n,x)=>n+x.items.length,0)))}</span><span>${esc(rmt("cHw")(hw.length))}</span><span>${esc(rmt("cMail")(nm))}</span></p>
+    <p class="rm-cnt"><span>${esc(rmt("cSched")(s.reduce((n,x)=>n+x.items.length,0)))}</span><span>${esc(rmt("cHw")(hw.length))}</span><span>${esc(p.mail ? rmt("cMail")(nm) : rmt("cMailOff"))}</span></p>
     ${tdS ? `<p class="rm-today"><b>${esc(rmt("todayTag"))}</b> ${tdS.items.map(it=>esc((it.t?it.t+" ":"")+(LANG==="ja"&&it.x_ja?it.x_ja:it.x))).join(" ／ ")}</p>` : ""}
     ${note && note.text ? `<p class="rm-cnote">${esc(note.text.split("\n")[0])}</p>` : ""}</a>`;
 }
@@ -2566,9 +2566,9 @@ function rmDetail(p){
       <p class="sub" style="margin:8px 0 0">${esc(rmt("schedSrc"))} <a href="#visitors">→</a></p></div>
     <div class="card"><h2>${esc(rmt("hw"))} <span class="sub">${hw.length}</span></h2>
       ${hw.length ? meetActs(hw, true) : `<p class="empty">${esc(rmt("hwNone"))}</p>`}</div>
-    <div class="card"><h2>${esc(rmt("mail"))} <span class="sub">${mails.length}</span></h2>
+    ${!p.mail ? `<div class="card"><h2>${esc(rmt("mail"))}</h2><p class="empty">${esc(rmt("mailOff"))}</p></div>` : `<div class="card"><h2>${esc(rmt("mail"))} <span class="sub">${mails.length}</span></h2>
       <p class="sub" style="margin:0 0 6px">${esc(rmt("mailSrc")(ROOMS.days||30))}${ROOMS.built?` ・ ${esc(rmt("built"))} ${esc(rmMD(ROOMS.built))} ${esc(ROOMS.built.slice(11,16))}`:""}</p>
-      ${mails.length ? mails.slice(0, MAXM).map(m=>rmMailRow(m, p)).join("") + (mails.length>MAXM?`<details><summary class="sub">${esc(rmt("more")(mails.length-MAXM))}</summary>${mails.slice(MAXM).map(m=>rmMailRow(m, p)).join("")}</details>`:"") : `<p class="empty">${esc(rmt("mailNone"))}</p>`}</div>
+      ${mails.length ? mails.slice(0, MAXM).map(m=>rmMailRow(m, p)).join("") + (mails.length>MAXM?`<details><summary class="sub">${esc(rmt("more")(mails.length-MAXM))}</summary>${mails.slice(MAXM).map(m=>rmMailRow(m, p)).join("")}</details>`:"") : `<p class="empty">${esc(rmt("mailNone"))}</p>`}</div>`}
     <div class="card"><h2>${esc(rmt("rec"))}</h2>
       ${recs.length ? `<ul class="rm-recs">${recs.map(e=>`<li><a href="#e/${encodeURIComponent(e.id)}">${esc(rmMD(String(e.date||e.createdAt||"")))} ${esc((LANG==="th"&&e.title_th)||e.title||String(e.text||"").split("\n")[0].slice(0,60))}</a></li>`).join("")}</ul>` : `<p class="empty">${esc(rmt("recNone"))}</p>`}</div>`;
 }
