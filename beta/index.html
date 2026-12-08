@@ -2691,16 +2691,16 @@ function renderMeet(id){
     if(c) c.addEventListener("click", ()=>{ const done = ()=>{ c.textContent = meett("copied"); }; if(navigator.clipboard) navigator.clipboard.writeText(c.dataset.v).then(done).catch(()=>{}); });
     return;
   }
-  /* the newest meeting that has an action list carries the current homework */
-  const cur = all.find(m=>(m.actions||[]).length);
-  const acts = cur ? meetOpenActs(cur).map(a=>({...a, _m:cur})).sort((a,b)=>String(a.due||"9").localeCompare(String(b.due||"9"))) : [];
+  /* per kind (MGR, other meetings), the newest meeting that has an action list carries the current homework */
+  const acts = meetCurs(all).flatMap(cur=>meetOpenActs(cur).map(a=>({...a, _m:cur}))).sort((a,b)=>String(a.due||"9").localeCompare(String(b.due||"9")));
   main.innerHTML = `<div class="card" id="meetHead"><h2>${esc(meett("title"))} <span class="sub">${MEET.built?esc(meett("built"))+" "+esc(MEET.built.slice(5,16).replace("-","/")):""}</span></h2>
       <p class="sub" style="margin:0">${esc(meett("sub"))}</p></div>
     ${acts.length ? `<div class="card"><h2>${esc(meett("openAll"))} <span class="sub">${acts.length}</span></h2>${meetActs(acts, true)}</div>` : ""}
     <h3 class="meet-h">${esc(meett("list"))}</h3>
     ${all.length ? all.map(meetCard).join("") : `<div class="card"><p class="empty">${esc(meett("none"))}</p></div>`}`;
 }
-function meetMenuN(){ if(!MEET) return 0; const all = (MEET.meetings||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))); const cur = all.find(m=>(m.actions||[]).length); return cur ? meetOpenActs(cur).length : 0; }
+function meetCurs(all){ const seen = {}; return all.filter(m=>{ const k = m.kind||""; if(seen[k] || !(m.actions||[]).length) return false; seen[k] = 1; return true; }); }
+function meetMenuN(){ if(!MEET) return 0; const all = (MEET.meetings||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))); return meetCurs(all).reduce((n,m)=>n+meetOpenActs(m).length, 0); }
 
 /* ---------- メンテナンス (maint.enc.json, 2026-12-02)
    Equipment / maintenance work (boiler moves, repairs, ...). Claude adds items with maint\maint_publish.ps1 when the user asks.
