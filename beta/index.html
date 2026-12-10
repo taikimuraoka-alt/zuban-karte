@@ -605,10 +605,10 @@ const ls = { get(k){ try{ return localStorage.getItem(k) }catch(e){ return null 
 
 const T = {
   ja:{ openShort:"未完了", qtyTiers:"数量別の単価", qtyCol:"数量", quotedAt:"見積依頼日", stProducts:"登録製品", stQuoting:"見積中", stOpen:"未完了の問題", stWeek:"今週の現場記録", goFind:"条件で探す →", goQuote:"一覧を見る →", goOpen:"確認する →", goRecent:"記録を見る →", recentQuotes:"最近の見積・登録", howto:["図番・品名で検索","会社から探す","図面のQRで直接開く"], nCust:n=>`${n} 社`, themeDark:"暗い画面にする", themeLight:"明るい画面にする",
-    title:"DYDO NOTE",sub:"Dydo-tec アルマイト 製品・工程・問題・薬液の記録", ph:"図番・品名・会社名", search:"検索", hint:"図面のQRを読むと、その製品のページが直接開きます。", lock:"ロックする",
+    title:"DYDO NOTE",sub:"Dydo-tec アルマイト 製品・工程・問題・薬液の記録", ph:"図番・品名・会社名・言葉（マスキング など）", search:"検索", hint:"図面のQRを読むと、その製品のページが直接開きます。", lock:"ロックする",
     lockTitle:"パスワード", lockMsg:"社内担当者から受け取ったパスワードを入力してください。", lockHint:"このページは社内専用です。", open:"開く", checking:"確認中…", wrong:"パスワードが違います。", pw:"パスワード",
     home:"ホーム", customers:"会社", nProducts:n=>`${n} 製品`, nOpen:n=>n?`未完了の問題 ${n}`:"", openIssues:"未完了の問題", recent:"最近の現場記録", noRecent:"まだ記録はありません。",
-    hitN:n=>`検索結果 ${n} 件`, none:"見つかりません。図番の一部、品名、モデル（R47 など）、会社名で探してください。", products:"製品", issues:"問題", events:"できごと", all:"すべて",
+    hitN:n=>`検索結果 ${n} 件`, none:"見つかりません。図番の一部、品名、モデル（R47 など）、会社名、または「マスキング」「ムラ」などの言葉で探してください。", products:"製品", fieldRecs:"現場の記録", issues:"問題", events:"できごと", all:"すべて",
     back:"← 戻る", backHome:"← ホーム",
     tabs:{info:"概要",flow:"フロー",issues:"問題・対策",memo:"現場メモ",docs:"図面・資料"},
     chips:{color:"色",finish:"仕上",masking:"マスキング",area:"面積",material:"材質",thickness:"膜厚",size:"寸法",status:"状態",line:"ライン"},
@@ -638,10 +638,10 @@ const T = {
     photoWait:"写真は反映待ち（1〜2 分）", photoLoad:"写真", undo:"取り消す", undone:"取り消し済み", confirmUndo:"もう一度押すと取り消します（履歴には残ります）", by:"記録", jaText:"",
     foot:"社内専用・パスワードは社内の担当者へ ・ 現場の記録は GitHub に暗号化して保存され、履歴が残ります" },
   th:{ openShort:"ค้าง", qtyTiers:"", qtyCol:"", quotedAt:"วันที่ขอใบเสนอราคา", stProducts:"สินค้าที่ลงทะเบียน", stQuoting:"กำลังเสนอราคา", stOpen:"ปัญหาที่ยังไม่เสร็จ", stWeek:"บันทึกหน้างานสัปดาห์นี้", goFind:"ค้นหาตามเงื่อนไข →", goQuote:"ดูรายการ →", goOpen:"ตรวจสอบ →", goRecent:"ดูบันทึก →", recentQuotes:"เสนอราคา・ลงทะเบียนล่าสุด", howto:["ค้นหาด้วยเลขแบบ・ชื่อชิ้นงาน","ค้นหาจากบริษัท","สแกน QR บนแบบเพื่อเปิดโดยตรง"], nCust:n=>`${n} บริษัท`, themeDark:"โหมดมืด", themeLight:"โหมดสว่าง",
-    title:"DYDO NOTE",sub:"Dydo-tec ชุบอโนไดซ์ บันทึกสินค้า・ขั้นตอน・ปัญหา・น้ำยา", ph:"เลขแบบ・ชื่อชิ้นงาน・บริษัท", search:"ค้นหา", hint:"สแกน QR บนแบบ จะเปิดหน้าของสินค้านั้นโดยตรง", lock:"ล็อก",
+    title:"DYDO NOTE",sub:"Dydo-tec ชุบอโนไดซ์ บันทึกสินค้า・ขั้นตอน・ปัญหา・น้ำยา", ph:"เลขแบบ・ชื่อชิ้นงาน・บริษัท・คำค้น", search:"ค้นหา", hint:"สแกน QR บนแบบ จะเปิดหน้าของสินค้านั้นโดยตรง", lock:"ล็อก",
     lockTitle:"รหัสผ่าน", lockMsg:"กรุณาใส่รหัสผ่านที่ได้รับจากผู้รับผิดชอบ", lockHint:"หน้านี้ใช้ภายในบริษัทเท่านั้น", open:"เปิด", checking:"กำลังตรวจสอบ…", wrong:"รหัสผ่านไม่ถูกต้อง", pw:"รหัสผ่าน",
     home:"หน้าแรก", customers:"บริษัท", nProducts:n=>`${n} รายการ`, nOpen:n=>n?`ปัญหาที่ยังไม่เสร็จ ${n}`:"", openIssues:"ปัญหาที่ยังไม่เสร็จ", recent:"บันทึกล่าสุดจากหน้างาน", noRecent:"ยังไม่มีบันทึก",
-    hitN:n=>`ผลการค้นหา ${n} รายการ`, none:"ไม่พบ ลองค้นด้วยบางส่วนของเลขแบบ ชื่อชิ้นงาน รุ่น (เช่น R47) หรือชื่อบริษัท", products:"สินค้า", issues:"ปัญหา", events:"เหตุการณ์", all:"ทั้งหมด",
+    hitN:n=>`ผลการค้นหา ${n} รายการ`, none:"ไม่พบ ลองค้นด้วยบางส่วนของเลขแบบ ชื่อชิ้นงาน รุ่น (เช่น R47) ชื่อบริษัท หรือคำเช่น มาสกิ้ง", products:"สินค้า", fieldRecs:"บันทึกหน้างาน", issues:"ปัญหา", events:"เหตุการณ์", all:"ทั้งหมด",
     back:"← กลับ", backHome:"← หน้าแรก",
     tabs:{info:"ข้อมูล",flow:"ขั้นตอน",issues:"ปัญหา・การแก้ไข",memo:"บันทึกหน้างาน",docs:"แบบ・เอกสาร"},
     chips:{color:"สี",finish:"ผิวเคลือบ",masking:"มาสกิ้ง",area:"พื้นที่ผิว",material:"วัสดุ",thickness:"ความหนาฟิล์ม",size:"ขนาด",status:"สถานะ",line:"ไลน์"},
@@ -1831,8 +1831,17 @@ function renderHome(q){
   if(words.length){
     const hay = p => [p.id, p.oldNo, p.name, p.model, p.finish, p.color, procOf(p), p.material, p.thickness, p.masking, (byC[p.customer]||{}).name, (byC[p.customer]||{}).fullName, p.customer].join(" ").toLowerCase();
     const ps = PRODUCTS.filter(p => words.every(w => hay(p).includes(w)) && matchFilt(p));
-    const is = ISSUES.filter(i => words.every(w => [i.id, i.title, i.title_th, i.customer, (i.products||[]).join(" ")].join(" ").toLowerCase().includes(w)));
-    main.innerHTML = `<div class="card"><h2>${esc(t("hitN")(ps.length+is.length))}</h2>${filtActive()?`<p class="sub" style="margin:0 0 6px">${esc(t("find"))}: ${esc(Object.values(FILT).filter(Boolean).map(v=>v==="yes"?t("fMask")+" "+t("maskYes"):v==="no"?t("fMask")+" "+t("maskNo"):v).join(" / "))} <button type="button" class="linkbtn" id="fClear">${esc(t("clear"))}</button></p>`:""}${ps.length?`<ul class="list">${ps.map(productItem).join("")}</ul>`:""}${is.length?`<h3>${esc(t("issues"))}</h3><ul class="list">${is.map(issueItem).join("")}</ul>`:""}${(ps.length+is.length)?"":`<p class="empty">${esc(t("none"))}</p>`}</div>`;
+    /* 2026-12-10 keyword search also reads the problem text (symptom/cause/action) and the field records (LINE・mail defects, notes, photos memo, tables), e.g. "マスキング". */
+    const ihay = i => [i.id, i.title, i.title_th, i.customer, (byC[i.customer]||{}).name, (i.products||[]).join(" "), i.symptom, i.symptom_th, i.cause, i.cause_th, i.action, i.action_th].join(" ").toLowerCase();
+    const ehay = e => { const p = byP[e.product]||{}; const tb = e.table ? [(e.table.columns||[]).join(" "), (e.table.rows||[]).map(r=>(Array.isArray(r)?r:(r.value||[])).join(" ")).join(" ")].join(" ") : "";
+      return [e.title, e.title_th, e.text, e.text_th, e.reply, e.reply_th, e.kind, (t("kinds")||{})[e.kind], e.author, e.product, p.name, p.model, e.customer, (byC[e.customer||p.customer]||{}).name, e.date, tb].join(" ").toLowerCase(); };
+    const is = ISSUES.filter(i => words.every(w => ihay(i).includes(w)));
+    const es = FIELD.entries.filter(e => !e.deleted && words.every(w => ehay(e).includes(w))).sort(byNew);
+    const efi = es.filter(e => e.type==="issue"), eo = es.filter(e => e.type!=="issue").slice(0, 60);
+    const issRows = [...is.map(i=>({d:String(i.date||""), c:"", h:issueItem(i)})), ...efi.map(e=>({d:String(e.date||""), c:String(e.createdAt||""), h:fieldIssueItem(e)}))].sort((a,b)=>b.d.localeCompare(a.d) || b.c.localeCompare(a.c)).map(x=>x.h).join("");
+    const recLi = e => { const p = byP[e.product]; return `<li><a href="#e/${encodeURIComponent(e.id)}">${esc(tx(e,"title") || firstLine(tx(e,"text")) || (t("kinds")||{})[e.kind] || e.kind || "")}<div class="meta">${esc(e.date||String(e.createdAt||"").slice(0,10))}${p?` ・ ${esc(p.id)} ${esc(tx(p,"name"))}`:""}${e.author?` ・ ${esc(e.author)}`:""}</div></a></li>`; };
+    const nHit = ps.length + is.length + efi.length + eo.length;
+    main.innerHTML = `<div class="card"><h2>${esc(t("hitN")(nHit))}</h2>${filtActive()?`<p class="sub" style="margin:0 0 6px">${esc(t("find"))}: ${esc(Object.values(FILT).filter(Boolean).map(v=>v==="yes"?t("fMask")+" "+t("maskYes"):v==="no"?t("fMask")+" "+t("maskNo"):v).join(" / "))} <button type="button" class="linkbtn" id="fClear">${esc(t("clear"))}</button></p>`:""}${ps.length?`<ul class="list">${ps.map(productItem).join("")}</ul>`:""}${issRows?`<h3>${esc(t("issues"))} ${is.length+efi.length}</h3><ul class="list">${issRows}</ul>`:""}${eo.length?`<h3>${esc(t("fieldRecs"))} ${eo.length}</h3><ul class="list">${eo.map(recLi).join("")}</ul>`:""}${nHit?"":`<p class="empty">${esc(t("none"))}</p>`}</div>`;
     const c = document.getElementById("fClear"); if(c) c.addEventListener("click",()=>{ FILT = {cust:"", proc:"", mat:"", mask:"", status:""}; renderHome(q); });
     return;
   }
