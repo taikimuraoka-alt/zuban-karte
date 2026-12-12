@@ -288,6 +288,21 @@ a.rm-card{display:block;color:inherit;text-decoration:none}
 .rm-s{margin:3px 0 0;font-size:14px;line-height:1.5}
 .rm-m{margin:3px 0 0;font-size:13px;color:var(--muted)} .rm-lock{margin:3px 0 0;font-size:12px}
 .rm-recs{margin:0;padding-left:18px} .rm-recs li{margin:0 0 5px;font-size:14px}
+/* rooms: 対策資料 (FIELD.roomDocs), 2026-12-13 */
+.rm-docs{border:2px solid #e0a23a;background:color-mix(in srgb,#e0a23a 8%,var(--card,transparent))}
+.rm-docs h2{font-size:20px;margin-bottom:4px}
+.rm-doc{padding:12px 0 4px;border-top:1px solid var(--line)} .rm-doc:first-of-type{border-top:0}
+.rm-doc-t{margin:0;font-size:18px;font-weight:700;line-height:1.45}
+.rm-doc-d{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.rm-doc-s{margin:8px 0 0;padding-left:20px} .rm-doc-s li{font-size:15px;line-height:1.55;margin:0 0 3px}
+.rm-doc-pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0 0}
+.rm-pg{padding:0;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:var(--soft);cursor:zoom-in;aspect-ratio:1.414/1;display:flex;align-items:center;justify-content:center}
+.rm-pg img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.rm-pg .wait{font-size:22px;color:var(--muted)}
+.rm-doc-b{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 6px}
+.rm-doc-b .btn{font-size:16px;padding:10px 18px;text-decoration:none}
+.rm-pdf{font-weight:700}
+.rm-cdoc{background:#e0a23a;border-color:#e0a23a!important;color:#fff!important;font-weight:600}
 /* meet: meeting summaries (meet.enc.json, meet\meet_publish.ps1), 2026-12-07 */
 .m-meet{--sec:#c9a3e6} [data-theme="light"] .m-meet{--sec:#6b3fa0}
 #meetHead{border-left:5px solid #c9a3e6} [data-theme="light"] #meetHead{border-left-color:#6b3fa0}
@@ -586,7 +601,7 @@ a.chip{text-decoration:none}
 </div>
 
 <script>
-const CONF = { data:"data.enc.json", flow:"flow.enc.json", field:"field.enc.json", photos:"photos/", editkey:"editkey.enc.json", chem:"chem.enc.json", today:"today.enc.json", visitors:"visitors.enc.json", overtime:"overtime.enc.json", maint:"maint.enc.json", meet:"meet.enc.json", rooms:"rooms.enc.json", money:"money.enc.json", repoDir:"beta/", build:"2026-12-11" };
+const CONF = { data:"data.enc.json", flow:"flow.enc.json", field:"field.enc.json", photos:"photos/", editkey:"editkey.enc.json", chem:"chem.enc.json", today:"today.enc.json", visitors:"visitors.enc.json", overtime:"overtime.enc.json", maint:"maint.enc.json", meet:"meet.enc.json", rooms:"rooms.enc.json", money:"money.enc.json", repoDir:"beta/", build:"2026-12-13" };
 /* 2026-12-03: PW = the data key (long random, only reachable after a personal login: editkey.dk = enc({key}, GitHub token)).
    GATE = the shared viewing password; it only checks editkey.gate and salts the personal keys (mailId / pinPass). */
 let GATE = null;
@@ -2482,7 +2497,7 @@ const RMT = {
     mail:"メール", mailNone:"最近のメールはありません。", mailSrc:d=>`本人の Outlook（受信・送信）のメールです（直近 ${d} 日・要約だけ。本文は載せません）。`, mailOff:"メールはまだつながっていません。本人の PC の Outlook から取り込む仕組みを入れると、ここに出ます。", cMailOff:"メール 未接続",
     dirIn:"受信", dirOut:"送信", role:{from:"差出人", to:"宛先", cc:"CC", bcc:"BCC"}, att:n=>`添付 ${n}`, moneyLock:"🔒 金額の入った内容は、許可された人だけに表示されます。", more:n=>`さらに ${n} 件`,
     rec:"この人が書いた記録", recNone:"最近の記録はありません。",
-    cSched:n=>`予定 ${n}`, cHw:n=>`宿題 ${n}`, cMail:n=>`メール ${n}（7日）`, todayTag:"今日" },
+    docs:"📄 対策資料・大事な資料", docsSub:"会議や対策で使う資料です。ページをタップすると大きく見られます（2本指で拡大）。", docsPdf:"📄 PDFを開く", docsRec:"記録を見る →", docsPages:n=>`${n}ページ`, docsOpening:"開いています…", docsFail:"開けませんでした", cDocs:n=>`📄 資料 ${n}`,cSched:n=>`予定 ${n}`, cHw:n=>`宿題 ${n}`, cMail:n=>`メール ${n}（7日）`, todayTag:"今日" },
   th:{ title:"ห้องของแต่ละคน", sub:"รวมกำหนดการ・การบ้าน・อีเมล・บันทึกของแต่ละคน เพื่อให้ทุกคนรู้คร่าว ๆ ว่าแต่ละคนกำลังทำอะไรอยู่",
     menuSub:"กำหนดการ・การบ้าน・อีเมล", loading:"กำลังโหลด…", loadFail:"โหลดไม่สำเร็จ", back:"← ห้องของแต่ละคน", built:"อัปเดตอีเมล",
     note:"ข้อความ・บันทึก", noteEmpty:"ยังไม่มีข้อความ", noteEdit:"เขียน・แก้ไข", noteSave:"บันทึก", noteCancel:"ยกเลิก", noteSaving:"กำลังบันทึก…", noteBy:(b,a)=>`${b} ・ ${a}`,
@@ -2492,7 +2507,7 @@ const RMT = {
     mail:"อีเมล", mailNone:"ไม่มีอีเมลล่าสุด", mailSrc:d=>`อีเมลใน Outlook ของเจ้าของห้อง (รับ・ส่ง ${d} วันล่าสุด・เฉพาะสรุป ไม่แสดงเนื้อหา)`, mailOff:"ยังไม่ได้เชื่อมต่ออีเมล เมื่อติดตั้งระบบดึงข้อมูลจาก Outlook ในคอมพิวเตอร์ของเจ้าของห้องแล้ว อีเมลจะแสดงที่นี่", cMailOff:"อีเมล ยังไม่เชื่อมต่อ",
     dirIn:"รับ", dirOut:"ส่ง", role:{from:"ผู้ส่ง", to:"ผู้รับ", cc:"CC", bcc:"BCC"}, att:n=>`ไฟล์แนบ ${n}`, moneyLock:"🔒 เนื้อหาที่มีจำนวนเงิน แสดงเฉพาะผู้ที่ได้รับอนุญาต", more:n=>`อีก ${n} รายการ`,
     rec:"บันทึกที่คนนี้เขียน", recNone:"ไม่มีบันทึกล่าสุด",
-    cSched:n=>`กำหนดการ ${n}`, cHw:n=>`การบ้าน ${n}`, cMail:n=>`อีเมล ${n} (7 วัน)`, todayTag:"วันนี้" }
+    docs:"📄 เอกสารแก้ไขปัญหา・เอกสารสำคัญ", docsSub:"เอกสารสำหรับประชุมและการแก้ไขปัญหา แตะที่หน้าเพื่อดูขนาดใหญ่ (ใช้ 2 นิ้วขยาย)", docsPdf:"📄 เปิด PDF", docsRec:"ดูบันทึก →", docsPages:n=>`${n} หน้า`, docsOpening:"กำลังเปิด…", docsFail:"เปิดไม่ได้", cDocs:n=>`📄 เอกสาร ${n}`,cSched:n=>`กำหนดการ ${n}`, cHw:n=>`การบ้าน ${n}`, cMail:n=>`อีเมล ${n} (7 วัน)`, todayTag:"วันนี้" }
 };
 const rmt = k => RMT[LANG][k];
 async function loadRooms(){
@@ -2554,12 +2569,55 @@ function rmMailRow(m, p){
     <p class="rm-s">${esc(LANG==="th" && m.s_th ? m.s_th : (m.s||""))}</p>
     ${m.m ? `<p class="rm-m">${esc(LANG==="th" && m.m_th ? m.m_th : m.m)}</p>` : (m.hasM && !m._open ? `<p class="sub rm-lock">${esc(rmt("moneyLock"))}</p>` : "")}</div>`;
 }
+/* 2026-12-13 対策資料: FIELD.roomDocs = [{id,title,title_th,date,sum,sum_th,pages:[photoId],file:{id,name,size},entry,rooms:[roomId|"all"],at,by}]
+   Shown big at the top of the rooms list (all docs) and of each person's room (docs for that room). Page images open in the zoomable viewer (openFlowBox); PDF opens in a new tab. */
+const rmDocsAll = () => ((FIELD && FIELD.roomDocs) || []).filter(d => !d.hidden).slice().sort((a,b)=>String(b.date||b.at||"").localeCompare(String(a.date||a.at||"")));
+const rmDocsFor = p => rmDocsAll().filter(d => (d.rooms||[]).includes("all") || (d.rooms||[]).includes(p.id));
+const rmTx = (d,k) => (LANG==="th" && d[k+"_th"]) ? d[k+"_th"] : (d[k]||"");
+function rmDocsCard(list){
+  if(!list.length) return "";
+  return `<div class="card rm-docs"><h2>${esc(rmt("docs"))}</h2><p class="sub" style="margin:0 0 4px">${esc(rmt("docsSub"))}</p>
+    ${list.map(d => `<div class="rm-doc">
+      <p class="rm-doc-t">${esc(rmTx(d,"title"))}</p>
+      ${d.date?`<p class="rm-doc-d">${esc(rmMD(String(d.date)))}${(d.pages||[]).length?` ・ ${esc(rmt("docsPages")((d.pages||[]).length))}`:""}</p>`:""}
+      ${rmTx(d,"sum")?`<ul class="rm-doc-s">${rmTx(d,"sum").split("\n").filter(Boolean).map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:""}
+      ${(d.pages||[]).length?`<div class="rm-doc-pg">${d.pages.map((id,i)=>`<button type="button" class="rm-pg" data-rmdoc="${esc(d.id)}" data-i="${i}"><span class="wait">${i+1}</span></button>`).join("")}</div>`:""}
+      <p class="rm-doc-b">${d.file?`<button type="button" class="btn rm-pdf" data-rmfile="${esc(d.file.id)}" data-name="${esc(d.file.name||"")}">${esc(rmt("docsPdf"))}</button>`:""}${d.entry?`<a class="btn ghost" href="#e/${encodeURIComponent(d.entry)}">${esc(rmt("docsRec"))}</a>`:""}</p>
+    </div>`).join("")}</div>`;
+}
+async function rmOpenFile(btn){
+  const label = btn.textContent, w = window.open("", "_blank");
+  btn.disabled = true; btn.textContent = rmt("docsOpening");
+  try{
+    let e = await fetchEnc(`files/${btn.dataset.rmfile}.enc.json`, false).catch(()=>null);
+    if(!e && EDIT){ const j = await gh("GET", `files/${btn.dataset.rmfile}.enc.json`); if(j && j.content) e = JSON.parse(ghText(j)); }
+    if(!e) throw new Error(rmt("docsFail"));
+    const f = await decryptJSON(e, PW);
+    const url = URL.createObjectURL(new Blob([b64(f.data)], {type:f.type||"application/pdf"}));
+    if(w){ w.location.href = url; }
+    else { const a = document.createElement("a"); a.href = url; a.download = f.name || btn.dataset.name || "document.pdf"; document.body.appendChild(a); a.click(); a.remove(); }
+    setTimeout(()=>URL.revokeObjectURL(url), 300000); btn.textContent = label;
+  }catch(x){ if(w) w.close(); btn.textContent = rmt("docsFail"); }
+  btn.disabled = false;
+}
+function rmBindDocs(){
+  main.querySelectorAll("[data-rmfile]").forEach(b => b.addEventListener("click", () => rmOpenFile(b)));
+  main.querySelectorAll(".rm-pg[data-rmdoc]").forEach(async b => {
+    const d = rmDocsAll().find(x => x.id === b.dataset.rmdoc); if(!d) return;
+    const url = await photoURL(d.pages[+b.dataset.i]).catch(()=>null);
+    if(url) b.innerHTML = `<img src="${url}" alt="">`;
+    b.addEventListener("click", async () => {
+      const urls = (await Promise.all(d.pages.map(id => photoURL(id).catch(()=>null)))).filter(Boolean);
+      if(urls.length) openFlowBox(urls, Math.min(+b.dataset.i, urls.length-1), rmTx(d,"title"));
+    });
+  });
+}
 function rmCard(p){
   const s = rmSched(p), hw = rmHw(p), wk = new Date(Date.now()-7*864e5).toISOString().slice(0,10);
   const nm = rmMails(p).filter(m=>m.d >= wk).length, note = rmNote(p), td = today();
   const tdS = s.find(x=>x.d===td);
   return `<a class="card rm-card" href="#rooms/${encodeURIComponent(p.id)}"><h2><span class="rm-av">${esc(rmName(p).slice(0,1))}</span>${esc(rmName(p))}<span class="sub">${esc(p.en||"")}</span></h2>
-    <p class="rm-cnt"><span>${esc(rmt("cSched")(s.reduce((n,x)=>n+x.items.length,0)))}</span><span>${esc(rmt("cHw")(hw.length))}</span><span>${esc(p.mail ? rmt("cMail")(nm) : rmt("cMailOff"))}</span></p>
+    <p class="rm-cnt">${rmDocsFor(p).length?`<span class="rm-cdoc">${esc(rmt("cDocs")(rmDocsFor(p).length))}</span>`:""}<span>${esc(rmt("cSched")(s.reduce((n,x)=>n+x.items.length,0)))}</span><span>${esc(rmt("cHw")(hw.length))}</span><span>${esc(p.mail ? rmt("cMail")(nm) : rmt("cMailOff"))}</span></p>
     ${tdS ? `<p class="rm-today"><b>${esc(rmt("todayTag"))}</b> ${tdS.items.map(it=>esc((it.t?it.t+" ":"")+(LANG==="ja"&&it.x_ja?it.x_ja:it.x))).join(" ／ ")}</p>` : ""}
     ${note && note.text ? `<p class="rm-cnote">${esc(note.text.split("\n")[0])}</p>` : ""}</a>`;
 }
@@ -2567,7 +2625,7 @@ function rmDetail(p){
   const note = rmNote(p), s = rmSched(p), hw = rmHw(p), mails = rmMails(p), recs = rmRecs(p), td = today(), MAXM = 25;
   const edit = rmCanEdit(p);
   return `<p class="meet-back"><a href="#rooms">${esc(rmt("back"))}</a></p>
-    <div class="card" id="rmHead"><h2><span class="rm-av">${esc(rmName(p).slice(0,1))}</span>${esc(rmName(p))}<span class="sub">${esc(p.en||"")}</span></h2></div>
+    <div class="card" id="rmHead"><h2><span class="rm-av">${esc(rmName(p).slice(0,1))}</span>${esc(rmName(p))}<span class="sub">${esc(p.en||"")}</span></h2></div>${rmDocsCard(rmDocsFor(p))}
     <div class="card" id="rmNote"><h2>${esc(rmt("note"))}${edit?` <button type="button" class="btn ghost small" id="rmNoteEdit" style="margin-left:auto">${esc(rmt("noteEdit"))}</button>`:""}</h2>
       <div id="rmNoteBody">${note && note.text ? `<p class="rm-note">${esc(note.text)}</p><p class="sub" style="margin:6px 0 0">${esc(rmt("noteBy")(note.by||"", rmAt(note.at)))}</p>` : `<p class="empty">${esc(rmt("noteEmpty"))}</p>`}</div></div>
     <div class="card"><h2>${esc(rmt("sched"))}</h2>
@@ -2603,9 +2661,10 @@ function renderRooms(id){
     return;
   }
   const one = id ? (ROOMS.people||[]).find(p=>p.id===id) : null;
-  if(one){ main.innerHTML = rmDetail(one); rmBindNote(one); return; }
-  main.innerHTML = `<div class="card" id="rmHead"><h2>${esc(rmt("title"))}</h2><p class="sub" style="margin:0">${esc(rmt("sub"))}</p></div>
+  if(one){ main.innerHTML = rmDetail(one); rmBindNote(one); rmBindDocs(); return; }
+  main.innerHTML = `<div class="card" id="rmHead"><h2>${esc(rmt("title"))}</h2><p class="sub" style="margin:0">${esc(rmt("sub"))}</p></div>${rmDocsCard(rmDocsAll())}
     <div class="rm-grid">${(ROOMS.people||[]).map(rmCard).join("")}</div>`;
+  rmBindDocs();
 }
 
 /* ---------- 会議・議事録 (meet.enc.json, 2026-12-07)
