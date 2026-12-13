@@ -264,6 +264,42 @@ button.pcard{font:inherit;color:inherit;text-align:left;padding:0;cursor:pointer
 .backmenu:hover{border-color:var(--accent)}
 #docsCard{border-left:5px solid #fac775} [data-theme="light"] #docsCard{border-left-color:#854f0b}
 
+/* quality: defect statistics (quality.enc.json, quality\quality_update.ps1), 2026-12-13 */
+.m-qual{--sec:#e0917f} [data-theme="light"] .m-qual{--sec:#a8432c}
+#qualHead{border-left:5px solid #e0917f} [data-theme="light"] #qualHead{border-left-color:#a8432c}
+.qctl{display:flex;gap:10px;flex-wrap:wrap}
+.qctl .field{flex:1 1 150px;margin:0}
+.qstale{margin:0 0 8px;padding:6px 10px;border-radius:8px;background:var(--warn-bg);color:var(--warn);font-size:13px}
+.qtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 12px}
+.qtile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.qtile span{font-size:12px;color:var(--muted)}
+.qtile b{font-size:24px;line-height:1.2}
+.qtile small{font-size:11.5px;color:var(--muted)}
+.qchart{width:100%;height:auto;display:block}
+.qbar{fill:#e0917f;opacity:.85} [data-theme="light"] .qbar{fill:#c8664f}
+.qline{fill:none;stroke:var(--accent);stroke-width:2}
+.qdot{fill:var(--accent)}
+.qgrid{stroke:var(--line);stroke-width:1}
+.qax{font-size:10.5px;fill:var(--muted)}
+.qnote{margin:8px 0 0;font-size:12px}
+.qh3{margin:14px 0 6px;font-size:14px}
+.qkpi th,.qkpi td{font-size:12.5px;padding:4px 6px;white-space:nowrap}
+.qkpi .qrh{text-align:left;font-weight:600}
+.qkpi .qrh .sub{display:block;font-weight:400;font-size:11px}
+.qkpi .qbad{color:var(--bad);background:var(--bad-bg);font-weight:600}
+.qkpi .qna{color:var(--muted)}
+.qkpi .qsum{font-weight:700}
+.qsrc{font-size:11.5px;word-break:break-all}
+.qtype{display:grid;grid-template-columns:8.5em 1fr auto;align-items:center;gap:8px;margin:5px 0;font-size:14px}
+.qtb{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}
+.qtb i{display:block;height:100%;background:#e0917f} [data-theme="light"] .qtb i{background:#c8664f}
+.qtv{text-align:right;font-weight:600;white-space:nowrap}
+.qtv small{font-weight:400;color:var(--muted);font-size:11.5px}
+.qtv .qloss{margin-left:4px}
+.qtbl td,.qtbl th{font-size:13px}
+.qmain{font-size:12px;color:var(--muted)}
+.qwk{margin:0;padding-left:18px;font-size:13.5px}
+.qwk li{margin:3px 0}
 /* rooms: one page per person (rooms.enc.json, room\rooms_publish.ps1), 2026-12-08 */
 .m-rooms{--sec:#7cc4b8} [data-theme="light"] .m-rooms{--sec:#1f7a6d}
 #rmHead{border-left:5px solid #7cc4b8} [data-theme="light"] #rmHead{border-left-color:#1f7a6d}
@@ -601,7 +637,7 @@ a.chip{text-decoration:none}
 </div>
 
 <script>
-const CONF = { data:"data.enc.json", flow:"flow.enc.json", field:"field.enc.json", photos:"photos/", editkey:"editkey.enc.json", chem:"chem.enc.json", today:"today.enc.json", visitors:"visitors.enc.json", overtime:"overtime.enc.json", maint:"maint.enc.json", meet:"meet.enc.json", rooms:"rooms.enc.json", money:"money.enc.json", repoDir:"beta/", build:"2026-12-13" };
+const CONF = { data:"data.enc.json", flow:"flow.enc.json", field:"field.enc.json", photos:"photos/", editkey:"editkey.enc.json", chem:"chem.enc.json", today:"today.enc.json", visitors:"visitors.enc.json", overtime:"overtime.enc.json", maint:"maint.enc.json", meet:"meet.enc.json", rooms:"rooms.enc.json", quality:"quality.enc.json", money:"money.enc.json", repoDir:"beta/", build:"2026-12-13" };
 /* 2026-12-03: PW = the data key (long random, only reachable after a personal login: editkey.dk = enc({key}, GitHub token)).
    GATE = the shared viewing password; it only checks editkey.gate and salts the personal keys (mailId / pinPass). */
 let GATE = null;
@@ -902,6 +938,7 @@ async function loadAll(key){
   loadMaint().then(()=>{ if(!location.hash || location.hash.startsWith("#maint")) route(true); }).catch(()=>{});
   loadMeet().then(()=>{ if(!location.hash || location.hash.startsWith("#meet") || location.hash.startsWith("#rooms")) route(true); }).catch(()=>{});
   loadRooms().then(()=>{ if(location.hash.startsWith("#rooms")) route(true); }).catch(()=>{});
+  loadQuality().then(()=>{ if(!location.hash || location.hash.startsWith("#quality")) route(true); }).catch(()=>{});
 }
 
 /* ---------- edit mode ---------- */
@@ -1325,6 +1362,7 @@ function vlLabel(e){
   if(e.k==="maint") return {href:"#maint", text:"設備・メンテナンス", sub:""};
   if(e.k==="meet") return {href:`#meet${e.id?"/"+e.id:""}`, text:`会議・議事録${e.id?`（${e.id}）`:""}`, sub:""};
   if(e.k==="rooms") return {href:`#rooms${e.id?"/"+e.id:""}`, text:`みんなの部屋${e.id?`（${e.id}）`:""}`, sub:""};
+  if(e.k==="quality") return {href:"#quality", text:"不良の統計", sub:""};
   if(e.k==="home") return {href:"#", text:"ホーム", sub:""};
   if(e.k==="staff") return {href:"#staff", text:"担当者の管理", sub:""};
   return {href:"#", text:`${e.k} ${e.id}`, sub:""};
@@ -1386,7 +1424,7 @@ function renderViewlog(msg, isErr){
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end">
         <label class="field" style="flex:1 1 140px;margin:0">人<select id="vfWho">${opt("","全員",VLF.who)}${names.map(n=>opt(n,n,VLF.who)).join("")}</select></label>
         <label class="field" style="flex:1 1 110px;margin:0">期間<select id="vfDays">${opt("1","24時間",VLF.days)}${opt("7","7日",VLF.days)}${opt("30","30日",VLF.days)}${opt("90","90日",VLF.days)}${opt("","すべて",VLF.days)}</select></label>
-        <label class="field" style="flex:1 1 110px;margin:0">ページ<select id="vfKind">${opt("","すべて",VLF.kind)}${opt("p","製品",VLF.kind)}${opt("c","会社",VLF.kind)}${opt("i","問題",VLF.kind)}${opt("e","記録",VLF.kind)}${opt("chem","薬液",VLF.kind)}${opt("visitors","来客予定",VLF.kind)}${opt("overtime","残業予定",VLF.kind)}${opt("maint","メンテナンス",VLF.kind)}${opt("meet","会議",VLF.kind)}${opt("home","ホーム",VLF.kind)}</select></label>
+        <label class="field" style="flex:1 1 110px;margin:0">ページ<select id="vfKind">${opt("","すべて",VLF.kind)}${opt("p","製品",VLF.kind)}${opt("c","会社",VLF.kind)}${opt("i","問題",VLF.kind)}${opt("e","記録",VLF.kind)}${opt("chem","薬液",VLF.kind)}${opt("visitors","来客予定",VLF.kind)}${opt("overtime","残業予定",VLF.kind)}${opt("maint","メンテナンス",VLF.kind)}${opt("meet","会議",VLF.kind)}${opt("quality","不良の統計",VLF.kind)}${opt("home","ホーム",VLF.kind)}</select></label>
         <label class="field" style="flex:2 1 160px;margin:0">図番・品名<input id="vfQ" type="text" value="${esc(VLF.q)}" placeholder="例 T150173630"></label>
         <button type="button" class="btn small ghost" id="vfReload">読み込み直す</button></div>
       <p class="sub" style="margin:10px 0 0">記録 ${base.length} 件・${plist.length} 人${pending?` ・ この端末で未送信 ${pending} 件`:""}。スマホからは数分ごと（画面を閉じたとき）に送られます。</p></div>
@@ -1680,10 +1718,10 @@ function wireFind(){
 let SEC = "";
 const SECS = { today:["todayCard"], find:["custs","find","latest"], issues:["openIss"], recent:["recent"], ai:["quick"] };
 const MT = {
-  ja:{ back:"← メニュー", today:"今日確認すべきこと", todaySub:"LINE・メール", vis:"来客・予定", visSub:"今週・来週", ot:"残業・休日出勤", mnt:"設備・メンテナンス", meet:"会議・議事録", rooms:"みんなの部屋", find:"顧客・製品を探す", findSub:n=>`${n} 製品`,
+  ja:{ back:"← メニュー", today:"今日確認すべきこと", todaySub:"LINE・メール", vis:"来客・予定", visSub:"今週・来週", ot:"残業・休日出勤", mnt:"設備・メンテナンス", meet:"会議・議事録", rooms:"みんなの部屋", qual:"不良の統計", find:"顧客・製品を探す", findSub:n=>`${n} 製品`,
     chem:"薬液の記録", chemSub:n=>n==null?"pH・滴定・在庫":`規格外 ${n}`, issues:"問題・不良", issuesSub:n=>`未完了 ${n}`, recent:"現場の記録", recentSub:n=>`今週 ${n} 件`,
     ai:"AIにお願い", aiSub:"写真・書類を送る／問題を登録", docs:"フローチャート・資料", docsSub:"工程フロー・槽配置", nToday:n=>`今日 ${n}`, empty:"表示するものはありません。" },
-  th:{ back:"← เมนู", today:"สิ่งที่ต้องตรวจสอบวันนี้", todaySub:"LINE・อีเมล", vis:"ผู้มาเยือน・กำหนดการ", visSub:"สัปดาห์นี้・สัปดาห์หน้า", ot:"ล่วงเวลา・วันหยุด", mnt:"อุปกรณ์・บำรุงรักษา", meet:"การประชุม・บันทึก", rooms:"ห้องของแต่ละคน", find:"ค้นหาลูกค้า・ผลิตภัณฑ์", findSub:n=>`${n} ผลิตภัณฑ์`,
+  th:{ back:"← เมนู", today:"สิ่งที่ต้องตรวจสอบวันนี้", todaySub:"LINE・อีเมล", vis:"ผู้มาเยือน・กำหนดการ", visSub:"สัปดาห์นี้・สัปดาห์หน้า", ot:"ล่วงเวลา・วันหยุด", mnt:"อุปกรณ์・บำรุงรักษา", meet:"การประชุม・บันทึก", rooms:"ห้องของแต่ละคน", qual:"สถิติของเสีย", find:"ค้นหาลูกค้า・ผลิตภัณฑ์", findSub:n=>`${n} ผลิตภัณฑ์`,
     chem:"บันทึกน้ำยาเคมี", chemSub:n=>n==null?"pH・ไทเทรต・สต็อก":`นอกสเปก ${n}`, issues:"ปัญหา・ของเสีย", issuesSub:n=>`ยังไม่เสร็จ ${n}`, recent:"บันทึกหน้างาน", recentSub:n=>`สัปดาห์นี้ ${n} รายการ`,
     ai:"ขอให้ AI ช่วย", aiSub:"ส่งรูป・เอกสาร／บันทึกปัญหา", docs:"ผังกระบวนการ・เอกสาร", docsSub:"ผังกระบวนการ・ผังบ่อ", nToday:n=>`วันนี้ ${n}`, empty:"ไม่มีข้อมูลที่จะแสดง" }
 };
@@ -1695,6 +1733,7 @@ const MICON = {
   mnt:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
   meet:'<path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19"/><circle cx="10" cy="8" r="3.2"/><path d="M20 19v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 5a3.2 3.2 0 0 1 0 6"/>',
   rooms:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><circle cx="12" cy="13" r="2.2"/><path d="M8.5 20v-1a3.5 3.5 0 0 1 7 0v1"/>',
+  qual:'<path d="M4 20V4M4 20h16"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="14" width="3" height="4"/>',
   find:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   chem:'<path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7.5 14h9"/>',
   issues:'<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',
@@ -1724,6 +1763,7 @@ function menuHTML(){
     ${B("#s/find", "find", mt("findSub")(PRODUCTS.length), "")}
     ${B("#chem", "chem", mt("chemSub")(chemN), chemN ? chemN : "", chemN > 0)}
     ${B("#s/issues", "issues", mt("issuesSub")(oi), oi ? oi : "", oi > 0)}
+    ${B("#quality", "qual", qualMenuSub(), "")}
     ${B("#s/recent", "recent", mt("recentSub")(nWeek), "")}
     ${B("#s/ai", "ai", mt("aiSub"), "")}
     ${B("#s/docs", "docs", mt("docsSub"), "")}
@@ -2477,6 +2517,165 @@ function todayCardHTML(){
     ${tabs}
     ${items.length ? `<ol class="list today">${items.map(li).join("")}</ol>` : `<p class="empty">${esc(isToday ? td("empty") : td("pastEmpty"))}</p>`}
     <p class="sub" style="margin:8px 0 0">${esc(isToday ? td("hint") : td("pastNote")(lb.md))}</p></div>`;
+}
+
+/* ---------- 不良の統計 (quality.enc.json, 2026-12-13)
+   Weekly NG sheets of QC (documents-control\Deer  Chonticha\NG รายสัปดาห์ ...) + Nakorn's quality report (CAR, COPQ) + Nut's activity report (outgoing PPM).
+   Built by quality\quality_update.ps1 (weekly task). {built, src, rows:[{m,w,p,c,t,q,n,d:{key:n}}], car:{year:{res:[12],asof,file}}, ppm:{year:{plan,res,file,asof}},
+   sealed (price key) = {loss:[per row], copq:{year:[12]}, target}} */
+let QUAL = null;
+const QUALS = { per:"12", cust:"" };
+const QUALDEF = {
+  chip:["欠け・バリ","บิ่น・ครีบ"], dent:["打痕","รอยบุบ"], short:["通電不良","ไฟไม่เข้า (ช็อต)"], discolor:["変色・ムラ","สีด่าง"], scratch:["キズ","รอยขีดข่วน"],
+  wstain:["白シミ","คราบขาว"], cstain:["薬品・油シミ","คราบน้ำยา・น้ำมัน"], drop:["槽内落下","ตกบ่อ"], wdot:["白点","จุดขาว"], light:["色が薄い","สีอ่อน"],
+  dark:["色が濃い","สีเข้ม"], bubble:["気泡","ฟองอากาศ"], noplate:["皮膜なし","ชุบไม่ติด"], nohole:["穴内の皮膜なし","ชุบไม่ติดในรู"], other:["その他","อื่นๆ"]
+};
+const QUALT = {
+  ja:{ title:"不良の統計", sub:"QCの週次NG表・ナコンさんの品質報告・ナッツの活動報告から、毎週自動で作っています。",
+    loading:"読み込み中…", loadFail:"読み込めませんでした。", built:"最終更新", none:"表示するデータがありません。",
+    per:"期間", p3:"直近3か月", p12:"直近12か月", pall:"全部", cust:"顧客", all:"すべて",
+    kNg:"不良数", kRate:"不良率", kLoss:"損失", kCar:"客先クレーム(CAR)", pcs:n=>`${n} 個`, cases:n=>`${n} 件`,
+    rateNote:"不良率は「その週に不良が出た品番の処理数」で割った値です（不良ゼロの品番は入っていません）。全体の目安は出荷検査PPMを見てください。",
+    monthly:"月ごとの不良", bars:"棒＝不良数", line:"線＝不良率",
+    kpi:"品質の目標と実績（MGR報告）", car:"客先クレーム CAR（件）", carT:"目標 月1件以下", copq:"品質ロス COPQ（B）", copqT:t=>`目標 月${t.toLocaleString()}B以下`,
+    ppm:"出荷検査 PPM", ppmPlan:"目標", ppmRes:"実績", kpiSrc:"出典", year:y=>`${y}年`,
+    types:"多い不良の種類", custs:"顧客別", parts:"不良が多い品番", weeks:"直近の週", partNo:"品番", n:"不良", q:"処理数", rate:"率", main:"主な不良", loss:"損失",
+    moneyLock:"🔒 損失（バーツ）は、価格を見られる人だけに表示されます。", src:"元データ", stale:d=>`週次NG表は ${d} から更新されていません。`,
+    mon:m=>`${+m.slice(0,4)}/${+m.slice(5,7)}`, monS:m=>`${+m.slice(5,7)}月`, menuSub:(m,n)=>m?`${+m.slice(5,7)}月 不良 ${n.toLocaleString()}個`:"不良率・種類・顧客別", more:"もっと見る", filtered:c=>`${c} だけ表示中`, clear:"解除" },
+  th:{ title:"สถิติของเสีย", sub:"สร้างอัตโนมัติทุกสัปดาห์จากตาราง NG รายสัปดาห์ของ QC, รายงานคุณภาพของคุณนคร และรายงานกิจกรรมของคุณนัท",
+    loading:"กำลังโหลด…", loadFail:"โหลดไม่สำเร็จ", built:"อัปเดตล่าสุด", none:"ไม่มีข้อมูลที่จะแสดง",
+    per:"ช่วงเวลา", p3:"3 เดือนล่าสุด", p12:"12 เดือนล่าสุด", pall:"ทั้งหมด", cust:"ลูกค้า", all:"ทั้งหมด",
+    kNg:"จำนวนของเสีย", kRate:"อัตราของเสีย", kLoss:"ความเสียหาย", kCar:"ข้อร้องเรียนลูกค้า (CAR)", pcs:n=>`${n} ชิ้น`, cases:n=>`${n} ครั้ง`,
+    rateNote:"อัตราของเสียคำนวณจาก \"จำนวนผลิตของชิ้นงานที่มีของเสียในสัปดาห์นั้น\" (ไม่รวมชิ้นงานที่ไม่มีของเสีย) ภาพรวมให้ดู PPM การตรวจก่อนส่ง",
+    monthly:"ของเสียรายเดือน", bars:"แท่ง = จำนวนของเสีย", line:"เส้น = อัตราของเสีย",
+    kpi:"เป้าหมายและผลด้านคุณภาพ (รายงาน MGR)", car:"ข้อร้องเรียนลูกค้า CAR (ครั้ง)", carT:"เป้าหมาย ไม่เกิน 1 ครั้ง/เดือน", copq:"ต้นทุนคุณภาพ COPQ (บาท)", copqT:t=>`เป้าหมาย ไม่เกิน ${t.toLocaleString()} บาท/เดือน`,
+    ppm:"PPM การตรวจก่อนส่ง", ppmPlan:"เป้าหมาย", ppmRes:"ผล", kpiSrc:"ที่มา", year:y=>`ปี ${y}`,
+    types:"ประเภทของเสียที่พบบ่อย", custs:"แยกตามลูกค้า", parts:"ชิ้นงานที่มีของเสียมาก", weeks:"สัปดาห์ล่าสุด", partNo:"ชิ้นงาน", n:"ของเสีย", q:"จำนวนผลิต", rate:"อัตรา", main:"อาการหลัก", loss:"ความเสียหาย",
+    moneyLock:"🔒 ความเสียหาย (บาท) แสดงเฉพาะผู้ที่ดูราคาได้", src:"ข้อมูลต้นทาง", stale:d=>`ตาราง NG รายสัปดาห์ไม่ได้อัปเดตตั้งแต่ ${d}`,
+    mon:m=>`${+m.slice(5,7)}/${m.slice(0,4)}`, monS:m=>`${+m.slice(5,7)}/${m.slice(2,4)}`, menuSub:(m,n)=>m?`${+m.slice(5,7)}/${m.slice(2,4)} ของเสีย ${n.toLocaleString()} ชิ้น`:"อัตรา・ประเภท・ลูกค้า", more:"ดูเพิ่ม", filtered:c=>`แสดงเฉพาะ ${c}`, clear:"ยกเลิก" }
+};
+const qlt = k => QUALT[LANG][k];
+const qdef = k => (QUALDEF[k]||QUALDEF.other)[LANG==="th"?1:0];
+const qn = v => Math.round(v||0).toLocaleString();
+const qpct = (n, q) => q > 0 ? (n/q*100).toFixed(n/q < 0.01 ? 2 : 1) + "%" : "—";
+async function loadQuality(){
+  const e = await fetchEnc(CONF.quality, true);
+  const o = e ? await decryptJSON(e, PW) : {rows:[]};
+  if(o.sealed && EDIT && EDIT.pk){
+    try{ const s = await decryptJSON(o.sealed, EDIT.pk); (o.rows||[]).forEach((r,i)=>{ r.loss = (s.loss||[])[i] || 0; }); o.copq = s.copq || {}; o.target = s.target; o._money = true; }catch(_){}
+  }
+  QUAL = o;
+  return QUAL;
+}
+function qualMonths(){ return [...new Set((QUAL.rows||[]).map(r=>r.m))].sort(); }
+function qualSel(){
+  const all = qualMonths(), n = QUALS.per==="3" ? 3 : QUALS.per==="12" ? 12 : all.length;
+  const ms = all.slice(-n), set = new Set(ms);
+  return { ms, rows:(QUAL.rows||[]).filter(r=>set.has(r.m) && (!QUALS.cust || r.c===QUALS.cust)) };
+}
+function qualAgg(rows, key){
+  const m = new Map();
+  for(const r of rows){
+    const k = key(r); let a = m.get(k); if(!a){ a = {k, n:0, q:0, nq:0, loss:0, d:{}, c:r.c, t:r.t}; m.set(k, a); }
+    a.n += r.n; a.loss += r.loss||0; if(r.q > 0){ a.q += r.q; a.nq += r.n; }
+    for(const [dk, v] of Object.entries(r.d||{})) a.d[dk] = (a.d[dk]||0) + v;
+  }
+  return [...m.values()];
+}
+const qMain = a => { const e = Object.entries(a.d).sort((x,y)=>y[1]-x[1]); return e.length ? e.slice(0,2).map(([k,v])=>`${qdef(k)} ${qn(v)}`).join("、") : ""; };
+function qualChart(ms, rows){
+  const by = new Map(qualAgg(rows, r=>r.m).map(a=>[a.k, a]));
+  const W = 640, H = 210, L = 40, R = 40, T = 14, B = 30, n = ms.length, bw = (W-L-R)/Math.max(n,1);
+  const vals = ms.map(m=>by.get(m)||{n:0,q:0,nq:0});
+  const maxN = Math.max(1, ...vals.map(v=>v.n)), rates = vals.map(v=>v.q>0 ? v.nq/v.q*100 : null), maxR = Math.max(0.1, ...rates.filter(x=>x!=null));
+  const y = v => T + (H-T-B) * (1 - v/maxN), yr = v => T + (H-T-B) * (1 - v/maxR);
+  const step = n > 16 ? 3 : n > 8 ? 2 : 1;
+  const bars = vals.map((v,i)=>`<rect class="qbar" x="${L+i*bw+bw*0.15}" y="${y(v.n)}" width="${bw*0.7}" height="${H-B-y(v.n)}"><title>${esc(qlt("mon")(ms[i]))}  ${qn(v.n)} / ${qpct(v.nq, v.q)}</title></rect>`).join("");
+  const pts = rates.map((r,i)=>r==null?null:`${L+i*bw+bw/2},${yr(r)}`).filter(Boolean).join(" ");
+  const lab = ms.map((m,i)=> i%step===0 || i===n-1 ? `<text class="qax" x="${L+i*bw+bw/2}" y="${H-B+14}" text-anchor="middle">${esc(qlt("monS")(m))}</text>` : "").join("");
+  const yrLab = ms.map((m,i)=> (i===0 || m.slice(5)==="01") ? `<text class="qax" x="${L+i*bw+bw/2}" y="${H-4}" text-anchor="middle">${m.slice(0,4)}</text>` : "").join("");
+  return `<svg class="qchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(qlt("monthly"))}">
+    <line class="qgrid" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"/><line class="qgrid" x1="${L}" y1="${T}" x2="${W-R}" y2="${T}"/>
+    <text class="qax" x="${L-6}" y="${T+4}" text-anchor="end">${qn(maxN)}</text><text class="qax" x="${L-6}" y="${H-B}" text-anchor="end">0</text>
+    <text class="qax qr" x="${W-R+6}" y="${T+4}">${maxR.toFixed(maxR<1?2:1)}%</text>
+    ${bars}<polyline class="qline" points="${pts}"/>${rates.map((r,i)=>r==null?"":`<circle class="qdot" cx="${L+i*bw+bw/2}" cy="${yr(r)}" r="2.6"/>`).join("")}${lab}${yrLab}</svg>`;
+}
+function qualKpi(){
+  const years = [...new Set([...Object.keys(QUAL.car||{}), ...Object.keys(QUAL.ppm||{}), ...Object.keys(QUAL.copq||{})])].sort().reverse();
+  if(!years.length) return "";
+  const mh = Array.from({length:12},(_,i)=>`<th>${LANG==="ja"?(i+1)+"月":(i+1)}</th>`).join("");
+  const cell = (v, bad) => v==null ? `<td class="num qna">—</td>` : `<td class="num${bad?" qbad":""}">${qn(v)}</td>`;
+  const sum = a => (a||[]).reduce((s,v)=>s+(v||0),0);
+  const blocks = years.map(y=>{
+    const car = (QUAL.car||{})[y], ppm = (QUAL.ppm||{})[y], copq = (QUAL.copq||{})[y], tg = QUAL.target || 5000;
+    const rows = [];
+    if(car) rows.push(`<tr><th class="qrh">${esc(qlt("car"))}<span class="sub">${esc(qlt("carT"))}</span></th>${car.res.map(v=>cell(v, v>1)).join("")}<td class="num qsum">${qn(sum(car.res))}</td></tr>`);
+    if(QUAL._money && copq) rows.push(`<tr><th class="qrh">${esc(qlt("copq"))}<span class="sub">${esc(qlt("copqT")(tg))}</span></th>${copq.map(v=>cell(v, v>tg)).join("")}<td class="num qsum">${qn(sum(copq))}</td></tr>`);
+    if(ppm){ rows.push(`<tr><th class="qrh">${esc(qlt("ppm"))}<span class="sub">${esc(qlt("ppmPlan"))}</span></th>${ppm.plan.map(v=>cell(v)).join("")}<td></td></tr>`);
+             rows.push(`<tr><th class="qrh">${esc(qlt("ppm"))}<span class="sub">${esc(qlt("ppmRes"))}</span></th>${ppm.res.map((v,i)=>cell(v, v!=null && ppm.plan[i]!=null && v>ppm.plan[i])).join("")}<td></td></tr>`); }
+    if(!rows.length) return "";
+    const src = [car && `${car.file}（${car.asof}）`, ppm && `${ppm.file}（${ppm.asof}）`].filter(Boolean).join(" ・ ");
+    return `<h3 class="qh3">${esc(qlt("year")(y))}</h3><div class="tblwrap"><table class="ctbl qkpi"><thead><tr><th></th>${mh}<th>${LANG==="ja"?"計":"รวม"}</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>
+      <p class="sub qsrc">${esc(qlt("kpiSrc"))}: ${esc(src)}</p>`;
+  }).join("");
+  return `<div class="card"><h2>${esc(qlt("kpi"))}</h2>${blocks}${QUAL._money?"":`<p class="sub">${esc(qlt("moneyLock"))}</p>`}</div>`;
+}
+function renderQuality(){
+  if(!QUAL){
+    main.innerHTML = `<div class="card"><p class="note">${esc(qlt("loading"))}</p></div>`;
+    loadQuality().then(()=>{ if(location.hash.startsWith("#quality")) route(true); }).catch(()=>{ main.innerHTML = `<div class="card"><p class="note">${esc(qlt("loadFail"))}</p></div>`; });
+    return;
+  }
+  const money = !!QUAL._money, {ms, rows} = qualSel();
+  const tot = qualAgg(rows, ()=>"all")[0] || {n:0,q:0,nq:0,loss:0,d:{}};
+  const custs = [...new Set((QUAL.rows||[]).map(r=>r.c))].sort();
+  const opt = (v, l, cur) => `<option value="${esc(v)}"${v===cur?" selected":""}>${esc(l)}</option>`;
+  let carN = null; { const c = QUAL.car||{}; let s = 0, any = false; for(const m of ms){ const a = c[m.slice(0,4)]; const v = a && a.res[+m.slice(5,7)-1]; if(v!=null){ s += v; any = true; } } if(any && !QUALS.cust) carN = s; }
+  const S = QUAL.src || {};
+  const stale = S.ngLast && (Date.now() - new Date(S.ngLast+"T00:00:00").getTime()) > 30*864e5;
+  const types = Object.entries(tot.d).sort((a,b)=>b[1]-a[1]);
+  const tmax = Math.max(1, ...types.map(t=>t[1]));
+  const typeLoss = {}; if(money) for(const r of rows){ const s = Object.values(r.d||{}).reduce((a,b)=>a+b,0)||1; for(const [k,v] of Object.entries(r.d||{})) typeLoss[k] = (typeLoss[k]||0) + (r.loss||0)*v/s; }
+  const cAgg = qualAgg(rows, r=>r.c).sort((a,b)=>b.n-a.n);
+  const pAgg = qualAgg(rows, r=>r.p).sort((a,b)=>b.n-a.n).slice(0, 25);
+  const weeks = []; { const seen = new Set(); for(const r of [...rows].reverse()){ const k = r.m+"|"+r.w; if(!seen.has(k)){ seen.add(k); weeks.push(k); } if(weeks.length>=3) break; } }
+  const pLink = a => { const p = (typeof byP!=="undefined") && (byP[a.k] || PRODUCTS.find(x=>x.id.toUpperCase().startsWith(a.k.toUpperCase()))); return p ? `<a href="#${encodeURIComponent(p.id)}">${esc(a.k)}</a>` : esc(a.k); };
+  main.innerHTML = `<div class="card" id="qualHead"><h2>${esc(qlt("title"))} <span class="sub">${QUAL.built?esc(qlt("built"))+" "+esc(QUAL.built.slice(5,16).replace("-","/")):""}</span></h2>
+      <p class="sub" style="margin:0 0 8px">${esc(qlt("sub"))}</p>
+      ${stale?`<p class="qstale">⚠ ${esc(qlt("stale")(S.ngLast))}</p>`:""}
+      <div class="qctl"><label class="field">${esc(qlt("per"))}<select id="qPer">${opt("3",qlt("p3"),QUALS.per)}${opt("12",qlt("p12"),QUALS.per)}${opt("all",qlt("pall")+(S.from?` (${qlt("mon")(S.from)}〜)`:""),QUALS.per)}</select></label>
+        <label class="field">${esc(qlt("cust"))}<select id="qCust">${opt("",qlt("all"),QUALS.cust)}${custs.map(c=>opt(c,c,QUALS.cust)).join("")}</select></label></div>
+      <p class="sub" style="margin:6px 0 0">${ms.length?esc(qlt("mon")(ms[0]))+" 〜 "+esc(qlt("mon")(ms[ms.length-1])):""}</p></div>
+    ${rows.length ? `
+    <div class="qtiles">
+      <div class="qtile"><span>${esc(qlt("kNg"))}</span><b>${qn(tot.n)}</b><small>${esc(qlt("pcs")(""))}</small></div>
+      <div class="qtile"><span>${esc(qlt("kRate"))}</span><b>${qpct(tot.nq, tot.q)}</b><small>${esc(qlt("q"))} ${qn(tot.q)}</small></div>
+      ${carN!=null?`<div class="qtile"><span>${esc(qlt("kCar"))}</span><b>${qn(carN)}</b><small>${esc(qlt("cases")(""))}</small></div>`:""}
+      ${money?`<div class="qtile"><span>${esc(qlt("kLoss"))}</span><b>${qn(tot.loss)}</b><small>B</small></div>`:""}
+    </div>
+    <div class="card"><h2>${esc(qlt("monthly"))} <span class="sub">${esc(qlt("bars"))} ・ ${esc(qlt("line"))}</span></h2>${qualChart(ms, rows)}
+      <p class="sub qnote">${esc(qlt("rateNote"))}</p></div>
+    ${QUALS.cust ? "" : qualKpi()}
+    <div class="card"><h2>${esc(qlt("types"))}</h2>
+      ${types.map(([k,v])=>`<div class="qtype"><span class="qtl">${esc(qdef(k))}</span><span class="qtb"><i style="width:${(v/tmax*100).toFixed(1)}%"></i></span><span class="qtv">${qn(v)} <small>${(v/(tot.n||1)*100).toFixed(0)}%</small>${money?` <small class="qloss">${qn(typeLoss[k])}B</small>`:""}</span></div>`).join("")}</div>
+    ${QUALS.cust ? "" : `<div class="card"><h2>${esc(qlt("custs"))}</h2><div class="tblwrap"><table class="ctbl qtbl"><thead><tr><th>${esc(qlt("cust"))}</th><th class="num">${esc(qlt("n"))}</th><th class="num">${esc(qlt("q"))}</th><th class="num">${esc(qlt("rate"))}</th>${money?`<th class="num">${esc(qlt("loss"))}</th>`:""}<th>${esc(qlt("main"))}</th></tr></thead>
+      <tbody>${cAgg.map(a=>`<tr><td><a href="#quality" data-qcust="${esc(a.k)}">${esc(a.k)}</a></td><td class="num"><b>${qn(a.n)}</b></td><td class="num">${qn(a.q)}</td><td class="num">${qpct(a.nq,a.q)}</td>${money?`<td class="num">${qn(a.loss)}</td>`:""}<td class="qmain">${esc(qMain(a))}</td></tr>`).join("")}</tbody></table></div></div>`}
+    <div class="card"><h2>${esc(qlt("parts"))}</h2><div class="tblwrap"><table class="ctbl qtbl"><thead><tr><th>${esc(qlt("partNo"))}</th>${QUALS.cust?"":`<th>${esc(qlt("cust"))}</th>`}<th class="num">${esc(qlt("n"))}</th><th class="num">${esc(qlt("rate"))}</th>${money?`<th class="num">${esc(qlt("loss"))}</th>`:""}<th>${esc(qlt("main"))}</th></tr></thead>
+      <tbody>${pAgg.map(a=>`<tr><td class="nowrap">${pLink(a)}</td>${QUALS.cust?"":`<td>${esc(a.c)}</td>`}<td class="num"><b>${qn(a.n)}</b></td><td class="num">${qpct(a.nq,a.q)}</td>${money?`<td class="num">${qn(a.loss)}</td>`:""}<td class="qmain">${esc(qMain(a))}</td></tr>`).join("")}</tbody></table></div></div>
+    <div class="card"><h2>${esc(qlt("weeks"))}</h2>${weeks.map(k=>{ const [m,w] = k.split("|"); const wr = rows.filter(r=>r.m===m && r.w===w).sort((a,b)=>b.n-a.n);
+        return `<h3 class="qh3">${esc(w||qlt("mon")(m))}</h3><ul class="qwk">${wr.map(r=>`<li><b>${esc(r.p)}</b> <span class="sub">${esc(r.c)}</span> — ${qn(r.n)}${r.q>0?` / ${qn(r.q)}`:""}　<span class="qmain">${esc(Object.entries(r.d||{}).sort((a,b)=>b[1]-a[1]).map(([dk,v])=>`${qdef(dk)} ${qn(v)}`).join("、"))}</span></li>`).join("")}</ul>`; }).join("")}</div>
+    ${money || !QUALS.cust ?"":`<p class="sub" style="margin:4px 6px 12px">${esc(qlt("moneyLock"))}</p>`}
+    <p class="sub qsrc" style="margin:0 6px 16px">${esc(qlt("src"))}: ${esc(S.ng||"")}（${esc(String(S.files||""))} files, ${esc(qlt("mon")(S.from||"0000-00"))}〜${esc(qlt("mon")(S.to||"0000-00"))}）</p>`
+    : `<div class="card"><p class="empty">${esc(qlt("none"))}</p></div>`}`;
+  const per = document.getElementById("qPer"), cu = document.getElementById("qCust");
+  if(per) per.onchange = ()=>{ QUALS.per = per.value; renderQuality(); };
+  if(cu) cu.onchange = ()=>{ QUALS.cust = cu.value; renderQuality(); };
+  main.querySelectorAll("[data-qcust]").forEach(a=>a.addEventListener("click", ev=>{ ev.preventDefault(); QUALS.cust = a.dataset.qcust; renderQuality(); window.scrollTo(0,0); }));
+}
+function qualMenuSub(){
+  if(!QUAL || !(QUAL.rows||[]).length) return qlt("menuSub")("", 0);
+  const ms = qualMonths(), m = ms[ms.length-1];
+  return qlt("menuSub")(m, (QUAL.rows||[]).filter(r=>r.m===m).reduce((s,r)=>s+r.n,0));
 }
 
 /* ---------- 部屋 (rooms.enc.json, 2026-12-08)
@@ -3742,6 +3941,7 @@ function route(keepScroll){
   else if(h==="visitors"){ renderVisitors(); logView("visitors", ""); }
   else if(h==="overtime"){ renderOvertime(); logView("overtime", ""); }
   else if(h==="maint"){ renderMaint(); logView("maint", ""); }
+  else if(h==="quality"){ renderQuality(); logView("quality", ""); }
   else if(h==="meet" || h.startsWith("meet/")){ renderMeet(h.slice(5)); logView("meet", h.slice(5)); }
   else if(h==="rooms" || h.startsWith("rooms/")){ renderRooms(h.slice(6)); logView("rooms", h.slice(6)); }
   else if(h.startsWith("c/") && byC[h.slice(2)]){ renderCustomer(byC[h.slice(2)]); logView("c", h.slice(2)); }
