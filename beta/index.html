@@ -264,6 +264,44 @@ button.pcard{font:inherit;color:inherit;text-align:left;padding:0;cursor:pointer
 .backmenu:hover{border-color:var(--accent)}
 #docsCard{border-left:5px solid #fac775} [data-theme="light"] #docsCard{border-left-color:#854f0b}
 
+/* calendar: company calendar 2027 (cal.enc.json, cal\cal_publish.ps1), 2026-12-15 */
+.m-cal{--sec:#8fc9a0} [data-theme="light"] .m-cal{--sec:#2b7a45}
+#calHead{border-left:5px solid #8fc9a0} [data-theme="light"] #calHead{border-left-color:#2b7a45}
+.cl-next{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,#8fc9a0 14%,var(--card));border:1px solid var(--line)}
+.cl-next .lb{font-size:12px;color:var(--muted)}
+.cl-next b{font-size:16px}
+.cl-in{margin-left:auto;font-size:12px;font-weight:600;padding:1px 10px;border-radius:999px;background:var(--accent);color:#fff}
+.cl-stats{display:flex;flex-wrap:wrap;gap:8px}
+.cl-stats span{display:flex;flex-direction:column;padding:8px 14px;border-radius:8px;background:var(--soft);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.cl-stats b{font-size:18px;color:var(--fg)}
+.cl-h{margin:16px 0 6px;font-size:14px;color:var(--muted)}
+.cl-list{width:100%;border-collapse:collapse;font-size:14px}
+.cl-list td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
+.cl-list td.dt{white-space:nowrap;font-weight:600;width:1%}
+.cl-list .en{font-size:11.5px;color:var(--muted)}
+.cl-list tr.is-past{opacity:.5}
+.cl-list tr.is-today{background:color-mix(in srgb,var(--accent) 10%,var(--card))}
+.cl-list tr.is-nx td{font-size:12.5px;color:var(--muted)}
+.cl-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12px;color:var(--muted);margin:0 0 8px}
+.cl-legend .cl-c{width:22px;height:20px;line-height:20px;font-size:11px;margin-left:6px}
+.cl-ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.cl-m{border:1px solid var(--line);border-radius:8px;padding:6px}
+.cl-mh{font-weight:700;font-size:13px;text-align:center;margin:0 0 4px}
+.cl-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cl-w{font-size:10.5px;text-align:center;color:var(--muted)}
+.cl-w.we{color:#c0605a}
+.cl-c{display:inline-block;text-align:center;font-size:12.5px;line-height:24px;border-radius:5px}
+.cl-c.is-pad{visibility:hidden}
+.cl-c.is-work{background:var(--card);border:1px solid var(--line)}
+.cl-c.is-week{background:color-mix(in srgb,#c0605a 22%,var(--card));color:#c0605a}
+.cl-c.is-hol{background:color-mix(in srgb,#5b6fb8 45%,var(--card));font-weight:700}
+[data-theme="light"] .cl-c.is-week{color:#9a2f28}
+.cl-c.is-today{outline:2px solid var(--accent);outline-offset:-1px}
+.cl-img img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;margin:8px 0 6px;background:#fff}
+/* company holidays inside the visitors page (来客・予定) */
+.vis-it li.hol .tag{background:color-mix(in srgb,#5b6fb8 45%,var(--card));color:inherit}
+.vis-day.is-hol{background:color-mix(in srgb,#5b6fb8 8%,var(--card))}
+
 /* quality: defect statistics (quality.enc.json, quality\quality_update.ps1), 2026-12-13 */
 .m-qual{--sec:#e0917f} [data-theme="light"] .m-qual{--sec:#a8432c}
 #qualHead{border-left:5px solid #e0917f} [data-theme="light"] #qualHead{border-left-color:#a8432c}
@@ -637,7 +675,7 @@ a.chip{text-decoration:none}
 </div>
 
 <script>
-const CONF = { data:"data.enc.json", flow:"flow.enc.json", field:"field.enc.json", photos:"photos/", editkey:"editkey.enc.json", chem:"chem.enc.json", today:"today.enc.json", visitors:"visitors.enc.json", overtime:"overtime.enc.json", maint:"maint.enc.json", meet:"meet.enc.json", rooms:"rooms.enc.json", quality:"quality.enc.json", money:"money.enc.json", repoDir:"beta/", build:"2026-12-14" };
+const CONF = { data:"data.enc.json", flow:"flow.enc.json", field:"field.enc.json", photos:"photos/", editkey:"editkey.enc.json", chem:"chem.enc.json", today:"today.enc.json", visitors:"visitors.enc.json", overtime:"overtime.enc.json", maint:"maint.enc.json", meet:"meet.enc.json", rooms:"rooms.enc.json", quality:"quality.enc.json", cal:"cal.enc.json", money:"money.enc.json", repoDir:"beta/", build:"2026-12-15" };
 /* 2026-12-03: PW = the data key (long random, only reachable after a personal login: editkey.dk = enc({key}, GitHub token)).
    GATE = the shared viewing password; it only checks editkey.gate and salts the personal keys (mailId / pinPass). */
 let GATE = null;
@@ -939,6 +977,7 @@ async function loadAll(key){
   loadMeet().then(()=>{ if(!location.hash || location.hash.startsWith("#meet") || location.hash.startsWith("#rooms")) route(true); }).catch(()=>{});
   loadRooms().then(()=>{ if(location.hash.startsWith("#rooms")) route(true); }).catch(()=>{});
   loadQuality().then(()=>{ if(!location.hash || location.hash.startsWith("#quality")) route(true); }).catch(()=>{});
+  loadCal().then(()=>{ if(!location.hash || location.hash.startsWith("#cal") || location.hash.startsWith("#visitors")) route(true); }).catch(()=>{});
 }
 
 /* ---------- edit mode ---------- */
@@ -1363,6 +1402,7 @@ function vlLabel(e){
   if(e.k==="meet") return {href:`#meet${e.id?"/"+e.id:""}`, text:`会議・議事録${e.id?`（${e.id}）`:""}`, sub:""};
   if(e.k==="rooms") return {href:`#rooms${e.id?"/"+e.id:""}`, text:`みんなの部屋${e.id?`（${e.id}）`:""}`, sub:""};
   if(e.k==="quality") return {href:"#quality", text:"不良の統計", sub:""};
+  if(e.k==="cal") return {href:"#cal", text:"会社カレンダー", sub:""};
   if(e.k==="home") return {href:"#", text:"ホーム", sub:""};
   if(e.k==="staff") return {href:"#staff", text:"担当者の管理", sub:""};
   return {href:"#", text:`${e.k} ${e.id}`, sub:""};
@@ -1424,7 +1464,7 @@ function renderViewlog(msg, isErr){
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end">
         <label class="field" style="flex:1 1 140px;margin:0">人<select id="vfWho">${opt("","全員",VLF.who)}${names.map(n=>opt(n,n,VLF.who)).join("")}</select></label>
         <label class="field" style="flex:1 1 110px;margin:0">期間<select id="vfDays">${opt("1","24時間",VLF.days)}${opt("7","7日",VLF.days)}${opt("30","30日",VLF.days)}${opt("90","90日",VLF.days)}${opt("","すべて",VLF.days)}</select></label>
-        <label class="field" style="flex:1 1 110px;margin:0">ページ<select id="vfKind">${opt("","すべて",VLF.kind)}${opt("p","製品",VLF.kind)}${opt("c","会社",VLF.kind)}${opt("i","問題",VLF.kind)}${opt("e","記録",VLF.kind)}${opt("chem","薬液",VLF.kind)}${opt("visitors","来客予定",VLF.kind)}${opt("overtime","残業予定",VLF.kind)}${opt("maint","メンテナンス",VLF.kind)}${opt("meet","会議",VLF.kind)}${opt("quality","不良の統計",VLF.kind)}${opt("home","ホーム",VLF.kind)}</select></label>
+        <label class="field" style="flex:1 1 110px;margin:0">ページ<select id="vfKind">${opt("","すべて",VLF.kind)}${opt("p","製品",VLF.kind)}${opt("c","会社",VLF.kind)}${opt("i","問題",VLF.kind)}${opt("e","記録",VLF.kind)}${opt("chem","薬液",VLF.kind)}${opt("visitors","来客予定",VLF.kind)}${opt("overtime","残業予定",VLF.kind)}${opt("maint","メンテナンス",VLF.kind)}${opt("meet","会議",VLF.kind)}${opt("quality","不良の統計",VLF.kind)}${opt("cal","会社カレンダー",VLF.kind)}${opt("home","ホーム",VLF.kind)}</select></label>
         <label class="field" style="flex:2 1 160px;margin:0">図番・品名<input id="vfQ" type="text" value="${esc(VLF.q)}" placeholder="例 T150173630"></label>
         <button type="button" class="btn small ghost" id="vfReload">読み込み直す</button></div>
       <p class="sub" style="margin:10px 0 0">記録 ${base.length} 件・${plist.length} 人${pending?` ・ この端末で未送信 ${pending} 件`:""}。スマホからは数分ごと（画面を閉じたとき）に送られます。</p></div>
@@ -1718,10 +1758,10 @@ function wireFind(){
 let SEC = "";
 const SECS = { today:["todayCard"], find:["custs","find","latest"], issues:["openIss"], recent:["recent"], ai:["quick"] };
 const MT = {
-  ja:{ back:"← メニュー", today:"今日確認すべきこと", todaySub:"LINE・メール", vis:"来客・予定", visSub:"今週・来週", ot:"残業・休日出勤", mnt:"設備・メンテナンス", meet:"会議・議事録", rooms:"みんなの部屋", qual:"不良の統計", find:"顧客・製品を探す", findSub:n=>`${n} 製品`,
+  ja:{ back:"← メニュー", today:"今日確認すべきこと", todaySub:"LINE・メール", vis:"来客・予定", visSub:"今週・来週", ot:"残業・休日出勤", mnt:"設備・メンテナンス", meet:"会議・議事録", rooms:"みんなの部屋", qual:"不良の統計", cal:"会社カレンダー", find:"顧客・製品を探す", findSub:n=>`${n} 製品`,
     chem:"薬液の記録", chemSub:n=>n==null?"pH・滴定・在庫":`規格外 ${n}`, issues:"問題・不良", issuesSub:n=>`未完了 ${n}`, recent:"現場の記録", recentSub:n=>`今週 ${n} 件`,
     ai:"AIにお願い", aiSub:"写真・書類を送る／問題を登録", docs:"フローチャート・資料", docsSub:"工程フロー・槽配置", nToday:n=>`今日 ${n}`, empty:"表示するものはありません。" },
-  th:{ back:"← เมนู", today:"สิ่งที่ต้องตรวจสอบวันนี้", todaySub:"LINE・อีเมล", vis:"ผู้มาเยือน・กำหนดการ", visSub:"สัปดาห์นี้・สัปดาห์หน้า", ot:"ล่วงเวลา・วันหยุด", mnt:"อุปกรณ์・บำรุงรักษา", meet:"การประชุม・บันทึก", rooms:"ห้องของแต่ละคน", qual:"สถิติของเสีย", find:"ค้นหาลูกค้า・ผลิตภัณฑ์", findSub:n=>`${n} ผลิตภัณฑ์`,
+  th:{ back:"← เมนู", today:"สิ่งที่ต้องตรวจสอบวันนี้", todaySub:"LINE・อีเมล", vis:"ผู้มาเยือน・กำหนดการ", visSub:"สัปดาห์นี้・สัปดาห์หน้า", ot:"ล่วงเวลา・วันหยุด", mnt:"อุปกรณ์・บำรุงรักษา", meet:"การประชุม・บันทึก", rooms:"ห้องของแต่ละคน", qual:"สถิติของเสีย", cal:"ปฏิทินบริษัท", find:"ค้นหาลูกค้า・ผลิตภัณฑ์", findSub:n=>`${n} ผลิตภัณฑ์`,
     chem:"บันทึกน้ำยาเคมี", chemSub:n=>n==null?"pH・ไทเทรต・สต็อก":`นอกสเปก ${n}`, issues:"ปัญหา・ของเสีย", issuesSub:n=>`ยังไม่เสร็จ ${n}`, recent:"บันทึกหน้างาน", recentSub:n=>`สัปดาห์นี้ ${n} รายการ`,
     ai:"ขอให้ AI ช่วย", aiSub:"ส่งรูป・เอกสาร／บันทึกปัญหา", docs:"ผังกระบวนการ・เอกสาร", docsSub:"ผังกระบวนการ・ผังบ่อ", nToday:n=>`วันนี้ ${n}`, empty:"ไม่มีข้อมูลที่จะแสดง" }
 };
@@ -1733,6 +1773,7 @@ const MICON = {
   mnt:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
   meet:'<path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19"/><circle cx="10" cy="8" r="3.2"/><path d="M20 19v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 5a3.2 3.2 0 0 1 0 6"/>',
   rooms:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><circle cx="12" cy="13" r="2.2"/><path d="M8.5 20v-1a3.5 3.5 0 0 1 7 0v1"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2"/><rect x="14" y="16" width="3" height="3" rx=".5" fill="currentColor"/>',
   qual:'<path d="M4 20V4M4 20h16"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="14" width="3" height="4"/>',
   find:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   chem:'<path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7.5 14h9"/>',
@@ -1757,6 +1798,7 @@ function menuHTML(){
     ${B("#s/today", "today", mt("todaySub"), tdN ? tdN : "", tdN > 0)}
     ${B("#visitors", "vis", mt("visSub"), visN ? mt("nToday")(visN) : "")}
     ${B("#overtime", "ot", otMenuSub(), otMenuBadge())}
+    ${B("#cal", "cal", calMenuSub(), calMenuBadge())}
     ${B("#maint", "mnt", mntt("menuSub")(mntMenuN()), mntMenuN() || "")}
     ${B("#meet", "meet", meett("menuSub")(meetMenuN()), meetMenuN() || "")}
     ${B("#rooms", "rooms", rmt("menuSub"), "")}
@@ -2519,6 +2561,124 @@ function todayCardHTML(){
     <p class="sub" style="margin:8px 0 0">${esc(isToday ? td("hint") : td("pastNote")(lb.md))}</p></div>`;
 }
 
+/* ---------- 会社カレンダー (cal.enc.json, 2026-12-15)
+   Company calendar (working days / holidays) from the printed "DYDO-TEC CO.,LTD. CALENDAR" signed by the MD. Built by cal\cal_publish.ps1 from cal\cal.plain.json.
+   {built, years:[{y, title, issued, by, off:[0,6] (weekly holiday = Sun, Sat), work, weekly, weeklyPrinted, pub, img:"cal/2027.enc.json",
+                   hol:[{d, en, ja, th, nx:1 = shown in the next year's January only}]}]}
+   The photo of the printed sheet is in img ({pages:[base64 jpeg]}), loaded only when "元のカレンダー" is opened.
+   calHol(d) is also used by the visitors module (来客・予定) to show company holidays in the day rows. */
+let CAL = null;
+const CALIMG = {};
+const CLT = {
+  ja:{ title:"会社カレンダー", sub:"石原さん（Managing Director）が出した会社カレンダーです。土・日は週休、色のついた日が会社の休日です。",
+    issued:"発行", work:"稼働日", weekly:"週休（土・日）", pub:"祝日・会社休日", days:n=>`${n} 日`, printed:n=>`（表には ${n} 日と印刷。数えると上の日数）`,
+    next:"次の会社休日", inDays:n=>n===0?"今日":n===1?"明日":`あと ${n} 日`, list:"休日の一覧", months:"月ごと", today:"今日", holiday:"会社休み",
+    open:"元のカレンダー（写真）を見る", close:"閉じる", loading:"読み込み中…", loadFail:"読み込めませんでした。", none:"カレンダーはまだありません。",
+    legend:{work:"稼働日", week:"週休", hol:"祝日・会社休日"}, dow:["日","月","火","水","木","金","土"], mon:m=>`${m}月`, menuSub:"休日・稼働日", menuNext:s=>`次の休み ${s}`, past:"（済）" },
+  th:{ title:"ปฏิทินบริษัท", sub:"ปฏิทินบริษัทที่ออกโดย คุณอิชิฮาระ (Managing Director) วันเสาร์・อาทิตย์เป็นวันหยุดประจำสัปดาห์ วันที่มีสีคือวันหยุดของบริษัท",
+    issued:"ออกเมื่อ", work:"วันทำงาน", weekly:"วันหยุดประจำสัปดาห์ (ส.・อา.)", pub:"วันหยุดนักขัตฤกษ์・บริษัท", days:n=>`${n} วัน`, printed:n=>`(ในปฏิทินพิมพ์ว่า ${n} วัน นับจริงได้ตามด้านบน)`,
+    next:"วันหยุดบริษัทครั้งถัดไป", inDays:n=>n===0?"วันนี้":n===1?"พรุ่งนี้":`อีก ${n} วัน`, list:"รายการวันหยุด", months:"รายเดือน", today:"วันนี้", holiday:"บริษัทหยุด",
+    open:"ดูปฏิทินต้นฉบับ (รูปถ่าย)", close:"ปิด", loading:"กำลังโหลด…", loadFail:"โหลดไม่สำเร็จ", none:"ยังไม่มีปฏิทิน",
+    legend:{work:"วันทำงาน", week:"หยุดประจำสัปดาห์", hol:"วันหยุดนักขัตฤกษ์・บริษัท"}, dow:["อา.","จ.","อ.","พ.","พฤ.","ศ.","ส."],
+    mon:m=>["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"][m-1], menuSub:"วันหยุด・วันทำงาน", menuNext:s=>`หยุดครั้งถัดไป ${s}`, past:"(ผ่านแล้ว)" }
+};
+const clt = k => CLT[LANG][k];
+async function loadCal(){
+  const e = await fetchEnc(CONF.cal, true);
+  CAL = e ? await decryptJSON(e, PW) : {years:[]};
+  return CAL;
+}
+const calYMD = (y,m,d) => `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+const calDow = s => new Date(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8,10)).getDay();
+const calDay = s => LANG==="ja" ? `${+s.slice(5,7)}/${+s.slice(8,10)}（${clt("dow")[calDow(s)]}）` : `${clt("dow")[calDow(s)]} ${+s.slice(8,10)}/${+s.slice(5,7)}`;
+const calName = h => h ? (LANG==="ja" ? (h.ja||h.en) : (h.th||h.en)) : "";
+function calHol(d){
+  if(!CAL) return null;
+  for(const y of CAL.years||[]) for(const h of y.hol||[]) if(h.d===d) return h;
+  return null;
+}
+function calYearOf(d){ return CAL ? (CAL.years||[]).find(y=>y.y===+String(d).slice(0,4)) : null; }
+function calNext(){
+  const td = today(); const all = [];
+  for(const y of (CAL && CAL.years)||[]) for(const h of y.hol||[]) if(h.d >= td) all.push(h);
+  all.sort((a,b)=>a.d.localeCompare(b.d));
+  if(!all.length) return null;
+  // a run of consecutive holidays (e.g. Songkran 12-16) is shown as one block
+  const first = all[0]; let last = first;
+  for(const h of all.slice(1)){ const t = new Date(+last.d.slice(0,4), +last.d.slice(5,7)-1, +last.d.slice(8,10)+1); if(calYMD(t.getFullYear(), t.getMonth()+1, t.getDate())===h.d && h.en===first.en) last = h; else break; }
+  const n = Math.round((new Date(+first.d.slice(0,4), +first.d.slice(5,7)-1, +first.d.slice(8,10)) - new Date(+td.slice(0,4), +td.slice(5,7)-1, +td.slice(8,10)))/864e5);
+  return {first, last, n};
+}
+function calRuns(list){
+  // consecutive days with the same name become one row (Songkran 4/12-16, year end 12/29-31)
+  const out = [];
+  for(const h of list){
+    const r = out[out.length-1];
+    if(r){ const t = new Date(+r.last.d.slice(0,4), +r.last.d.slice(5,7)-1, +r.last.d.slice(8,10)+1); if(calYMD(t.getFullYear(), t.getMonth()+1, t.getDate())===h.d && h.en===r.first.en){ r.last = h; continue; } }
+    out.push({first:h, last:h});
+  }
+  return out;
+}
+function calRange(x){ return x.first.d===x.last.d ? calDay(x.first.d) : `${calDay(x.first.d)}〜${calDay(x.last.d)}`; }
+function calMonth(yr, y, m){
+  const td = today(), off = yr.off || [0,6];
+  const first = new Date(y, m-1, 1).getDay(), nd = new Date(y, m, 0).getDate();
+  let cells = ""; for(let i=0;i<first;i++) cells += `<span class="cl-c is-pad"></span>`;
+  for(let d=1; d<=nd; d++){
+    const s = calYMD(y,m,d), dw = (first + d - 1) % 7, h = calHol(s);
+    const cls = h ? "is-hol" : off.includes(dw) ? "is-week" : "is-work";
+    cells += `<span class="cl-c ${cls}${s===td?" is-today":""}"${h?` title="${esc(calName(h))}"`:""}>${d}</span>`;
+  }
+  return `<div class="cl-m"><div class="cl-mh">${esc(clt("mon")(m))}${y!==yr.y?` ${y}`:""}</div><div class="cl-g">${clt("dow").map((w,i)=>`<span class="cl-w${i===0||i===6?" we":""}">${esc(w)}</span>`).join("")}${cells}</div></div>`;
+}
+async function calShowImage(yr, box){
+  if(!box.hidden){ box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false; box.innerHTML = `<p class="note">${esc(clt("loading"))}</p>`;
+  try{
+    if(!CALIMG[yr.y]){ const e = await fetchEnc(yr.img, false); CALIMG[yr.y] = (await decryptJSON(e, PW)).pages || []; }
+    box.innerHTML = CALIMG[yr.y].map(b=>`<img src="data:image/jpeg;base64,${b}" alt="">`).join("") + `<p><button type="button" class="linkbtn" data-clclose="1">${esc(clt("close"))}</button></p>`;
+    box.querySelector("[data-clclose]").addEventListener("click", ()=>{ box.hidden = true; box.innerHTML = ""; });
+  }catch(err){ box.innerHTML = `<p class="note">${esc(clt("loadFail"))}</p>`; }
+}
+function renderCal(){
+  if(!CAL){
+    main.innerHTML = `<div class="card"><p class="note">${esc(clt("loading"))}</p></div>`;
+    loadCal().then(()=>{ if(location.hash.startsWith("#cal")) route(true); }).catch(()=>{ main.innerHTML = `<div class="card"><p class="note">${esc(clt("loadFail"))}</p></div>`; });
+    return;
+  }
+  const years = (CAL.years||[]).slice().sort((a,b)=>a.y-b.y);
+  if(!years.length){ main.innerHTML = `<div class="card"><p class="empty">${esc(clt("none"))}</p></div>`; return; }
+  const td = today(), nx = calNext();
+  const yCard = yr => {
+    const hol = (yr.hol||[]).filter(h=>!h.nx);
+    const nxt = (yr.hol||[]).filter(h=>h.nx);
+    const lg = clt("legend");
+    return `<div class="card cl-year"><h2>${esc(yr.title||String(yr.y))}</h2>
+      <p class="sub" style="margin:0 0 8px">${esc(clt("issued"))} ${esc(yr.issued||"")}${yr.by?` ・ ${esc(yr.by)}`:""}</p>
+      <div class="cl-stats"><span><b>${esc(clt("days")(yr.work))}</b>${esc(clt("work"))}</span><span><b>${esc(clt("days")(yr.weekly))}</b>${esc(clt("weekly"))}</span><span><b>${esc(clt("days")(yr.pub))}</b>${esc(clt("pub"))}</span></div>
+      ${yr.weeklyPrinted && yr.weeklyPrinted!==yr.weekly?`<p class="sub" style="margin:4px 0 0">${esc(clt("weekly"))} ${esc(clt("printed")(yr.weeklyPrinted))}</p>`:""}
+      <h3 class="cl-h">${esc(clt("list"))}</h3>
+      <table class="cl-list"><tbody>${calRuns(hol).map(r=>{ const past = r.last.d<td, now = r.first.d<=td && td<=r.last.d, h = r.first, nd = Math.round((new Date(+r.last.d.slice(0,4), +r.last.d.slice(5,7)-1, +r.last.d.slice(8,10)) - new Date(+h.d.slice(0,4), +h.d.slice(5,7)-1, +h.d.slice(8,10)))/864e5)+1; return `<tr class="${past?"is-past":""}${now?" is-today":""}"><td class="dt">${esc(calRange(r))}</td><td>${esc(calName(h))}${nd>1?` <b>${esc(clt("days")(nd))}</b>`:""}${LANG==="ja"?` <span class="en">${esc(h.en)}</span>`:""}${past?` <span class="en">${esc(clt("past"))}</span>`:""}</td></tr>`; }).join("")}
+        ${nxt.map(h=>`<tr class="is-nx"><td class="dt">${esc(h.d.slice(0,4))} ${esc(calDay(h.d))}</td><td>${esc(calName(h))}</td></tr>`).join("")}</tbody></table>
+      <h3 class="cl-h">${esc(clt("months"))}</h3>
+      <div class="cl-legend"><span class="cl-c is-work">1</span>${esc(lg.work)}<span class="cl-c is-week">1</span>${esc(lg.week)}<span class="cl-c is-hol">1</span>${esc(lg.hol)}</div>
+      <div class="cl-ms">${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>calMonth(yr, yr.y, m)).join("")}${nxt.length?calMonth(yr, yr.y+1, 1):""}</div>
+      ${yr.img?`<p class="sub" style="margin:12px 0 0"><button type="button" class="linkbtn" data-climg="${esc(String(yr.y))}">${esc(clt("open"))}</button></p><div class="cl-img" hidden></div>`:""}</div>`;
+  };
+  main.innerHTML = `<div class="card" id="calHead"><h2>${esc(clt("title"))}</h2><p class="sub" style="margin:0 0 8px">${esc(clt("sub"))}</p>
+      ${nx?`<div class="cl-next"><span class="lb">${esc(clt("next"))}</span><b>${esc(calRange(nx))}</b> ${esc(calName(nx.first))} <span class="cl-in">${esc(clt("inDays")(nx.n))}</span></div>`:""}</div>
+    ${years.filter(y=>y.y >= +td.slice(0,4) || years.length===1).map(yCard).join("")}`;
+  main.querySelectorAll("[data-climg]").forEach(b=>b.addEventListener("click", ()=>{
+    const yr = years.find(y=>String(y.y)===b.dataset.climg); calShowImage(yr, b.closest(".cl-year").querySelector(".cl-img"));
+  }));
+}
+function calMenuSub(){
+  const x = CAL ? calNext() : null;
+  if(!x) return clt("menuSub");
+  return clt("menuNext")(LANG==="ja" ? calDay(x.first.d).replace(/（.*）/, "") : `${+x.first.d.slice(8,10)}/${+x.first.d.slice(5,7)}`);
+}
+function calMenuBadge(){ const x = CAL ? calNext() : null; return x && x.n <= 7 ? clt("inDays")(x.n) : ""; }
+
 /* ---------- 不良の統計 (quality.enc.json, 2026-12-13)
    Weekly NG sheets of QC (documents-control\Deer  Chonticha\NG รายสัปดาห์ ...) + Nakorn's quality report (CAR, COPQ) + Nut's activity report (outgoing PPM).
    Built by quality\quality_update.ps1 (weekly task). {built, src, rows:[{m,w,p,c,t,q,n,d:{key:n}}], car:{year:{res:[12],asof,file}}, ppm:{year:{plan,res,file,asof}},
@@ -3141,15 +3301,23 @@ function vItems(items){
   // c:1 = cancelled (struck through in the PPTX, or "CANCELLED" written / override c:1; 2026-12-03) -> red tag + struck text
   return `<ul class="vis-it">${its.map(it=>`<li class="${["event","out","leave"].includes(it.k)?it.k:"event"}${it.c?" is-cx":""}">${it.t?`<span class="tm">${esc(it.t)}</span>`:""}${it.c?`<span class="cx">${esc(vt("cancel"))}</span>`:""}<span class="tag">${esc(vt("kinds")[it.k]||vt("kinds").event)}</span><span class="x"${LANG==="ja"&&it.x_ja?` title="${esc(it.x)}"`:""}>${esc(LANG==="ja"&&it.x_ja?it.x_ja:it.x)}</span></li>`).join("")}</ul>`;
 }
+// 2026-12-15: company holidays from the company calendar (cal_module.js, calHol) are shown as a "莨夂､ｾ莨代∩" line in the day
+function vHolLi(d){
+  const h = typeof calHol==="function" ? calHol(d) : null;
+  return h ? `<ul class="vis-it"><li class="hol"><span class="tag">${esc(clt("holiday"))}</span><span class="x">${esc(calName(h))}</span></li></ul>` : "";
+}
 function vDayRow(d, td){
-  const has = (d.items||[]).length;
-  return `<div class="vis-day${d.d===td?" is-today":""}${has?"":" is-empty"}"><div class="dt">${esc(vDay(d.d))}${d.d===td?`<span class="now">${esc(vt("today"))}</span>`:""}</div><div class="its">${has ? vItems(d.items) : `<span class="none">${esc(vt("empty"))}</span>`}</div></div>`;
+  const has = (d.items||[]).length, hol = vHolLi(d.d);
+  return `<div class="vis-day${d.d===td?" is-today":""}${hol?" is-hol":""}${has||hol?"":" is-empty"}"><div class="dt">${esc(vDay(d.d))}${d.d===td?`<span class="now">${esc(vt("today"))}</span>`:""}</div><div class="its">${hol}${has ? vItems(d.items) : hol ? "" : `<span class="none">${esc(vt("empty"))}</span>`}</div></div>`;
 }
 function visitorsHomeCard(){
   if(!VIS || !(VIS.weeks||[]).length) return "";
   const td = today(), mon = vMon(), end = vAddDays(mon, 13);
   const days = [];
-  for(const w of VIS.weeks) for(const d of (w.days||[])) if(d.d >= td && d.d <= end && (d.items||[]).length) days.push(d);
+  for(const w of VIS.weeks) for(const d of (w.days||[])) if(d.d >= td && d.d <= end && ((d.items||[]).length || vHolLi(d.d))) days.push(d);
+  // company holidays in the next two weeks that no slide covers yet
+  if(typeof CAL!=="undefined" && CAL) for(const y of CAL.years||[]) for(const h of y.hol||[]) if(h.d >= td && h.d <= end && !days.some(x=>x.d===h.d)) days.push({d:h.d, items:[]});
+  days.sort((a,b)=>a.d.localeCompare(b.d));
   const MAXD = 6, shown = days.slice(0, MAXD);
   return `<div class="card" id="visCard"><h2>${esc(vt("home"))} <span class="sub">${VIS.built?esc(vt("built"))+" "+esc(vMD(VIS.built)+" "+VIS.built.slice(11,16)):""}</span></h2>
     ${shown.length ? `<div class="vis-days">${shown.map(d=>vDayRow(d, td)).join("")}</div>` : `<p class="empty">${esc(vt("none"))}</p>`}
@@ -3942,6 +4110,7 @@ function route(keepScroll){
   else if(h==="overtime"){ renderOvertime(); logView("overtime", ""); }
   else if(h==="maint"){ renderMaint(); logView("maint", ""); }
   else if(h==="quality"){ renderQuality(); logView("quality", ""); }
+  else if(h==="cal"){ renderCal(); logView("cal", ""); }
   else if(h==="meet" || h.startsWith("meet/")){ renderMeet(h.slice(5)); logView("meet", h.slice(5)); }
   else if(h==="rooms" || h.startsWith("rooms/")){ renderRooms(h.slice(6)); logView("rooms", h.slice(6)); }
   else if(h.startsWith("c/") && byC[h.slice(2)]){ renderCustomer(byC[h.slice(2)]); logView("c", h.slice(2)); }
